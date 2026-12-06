@@ -7,7 +7,7 @@ class PhysicalController {
   boolean jump;
   boolean crouch;
   float movement;
-  float frameRateMod;
+  float frameRateMod = 0.0;
 
   String buff = "";
 
@@ -18,6 +18,8 @@ class PhysicalController {
     while (port.available() > 0) {
       serialEvent(port.read()); // read data
     }
+    println(20+(19*frameRateMod));
+    println(frameRate);
     //println("(JUMP)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + jump);
     //println("(CROUCH)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + crouch);
     //println("(MOVE)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + movement);
@@ -69,11 +71,24 @@ class PhysicalController {
             }
           } else if (c == 'F') {
             if (Integer.parseInt(buff) >= 500 && Integer.parseInt(buff) <= 530) {
+              if (frameRateMod != 0) {
+                //frameRate(20);
+              }
               frameRateMod = 0;
             } else if (Integer.parseInt(buff) >= 0 && Integer.parseInt(buff) < 500) {
-              frameRateMod = (Integer.parseInt(buff)/500);
+              if (frameRateMod != ((500-Integer.parseInt(buff))/500.0)) {
+                frameRateMod = ((500-Integer.parseInt(buff))/500.0);
+                //frameRate(20 + frameRateMod);
+              } else {
+                frameRateMod = ((500-Integer.parseInt(buff))/500.0);
+              }
             } else if (Integer.parseInt(buff) > 530 && Integer.parseInt(buff) <= 1023) {
-              frameRateMod = -1*(Integer.parseInt(buff)/493);
+              if (frameRateMod != ((500-Integer.parseInt(buff))/500.0)) {
+                frameRateMod = -1*((Integer.parseInt(buff)-530)/493.0);
+                //frameRate(20 + frameRateMod);
+              } else {
+                frameRateMod = -1*((Integer.parseInt(buff)-530)/493.0);
+              }              
             }
           }
         }

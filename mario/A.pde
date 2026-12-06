@@ -11,7 +11,7 @@
  */
 abstract class Actor extends Positionable {
   boolean debug = false;
-  
+
   // debug bounding box alignment
   float halign=0, valign=0;
 
@@ -20,19 +20,21 @@ abstract class Actor extends Positionable {
 
   // regular interaction with other actors
   boolean interacting = true;
-  
+
   // only interact with players
   boolean onlyplayerinteraction = false;
-  
+
   // bypass regular interaction for ... frames
   int disabledCounter = 0;
 
   // should we be removed?
   boolean remove = false;
-  
+
   // is this actor persistent with respect to viewbox draws?
   boolean persistent = true;
-  boolean isPersistent() { return persistent; }
+  boolean isPersistent() {
+    return persistent;
+  }
 
   // the layer this actor is in
   LevelLayer layer;
@@ -45,7 +47,7 @@ abstract class Actor extends Positionable {
 
   // actor name
   String name = "";
-  
+
   // simple constructor
   Actor(String _name) {
     name = _name;
@@ -65,28 +67,31 @@ abstract class Actor extends Positionable {
     state.setActor(this);
     boolean replaced = (states.get(state.name) != null);
     states.put(state.name, state);
-    if(!replaced || (replaced && state.name == active.name)) {
-      if (active == null) { active = state; }
-      else { swapStates(state); }
+    if (!replaced || (replaced && state.name == active.name)) {
+      if (active == null) {
+        active = state;
+      } else {
+        swapStates(state);
+      }
       updatePositioningInformation();
     }
   }
-  
+
   /**
    * Get a state by name.
    */
   State getState(String name) {
     return states.get(name);
   }
-  
+
   /**
    * Get the current sprite image
    */
   PImage getSpriteMask() {
-    if(active == null) return null;
+    if (active == null) return null;
     return active.sprite.getFrame();
   }
-  
+
   /**
    * Tell this actor which layer it is operating in
    */
@@ -109,9 +114,11 @@ abstract class Actor extends Positionable {
     if (active != null && tmp != active) {
       tmp.reset();
       swapStates(tmp);
-    } else { active = tmp; }
+    } else {
+      active = tmp;
+    }
   }
-  
+
   /**
    * Swap the current state for a different one.
    */
@@ -147,9 +154,9 @@ abstract class Actor extends Positionable {
    */
   void handleSpriteSwap(Sprite osprite, Sprite nsprite) {
     float ax1 = osprite.hanchor,
-          ay1 = osprite.vanchor,
-          ax2 = nsprite.hanchor,
-          ay2 = nsprite.vanchor;
+      ay1 = osprite.vanchor,
+      ax2 = nsprite.hanchor,
+      ay2 = nsprite.vanchor;
     float dx = (ax2-ax1)/2.0, dy = (ay2-ay1)/2.0;
     x -= dx;
     y -= dy;
@@ -172,24 +179,28 @@ abstract class Actor extends Positionable {
    */
   void constrainPosition() {
     float w2 = width/2, lw = layer.width;
-    if (x < w2) { x = w2; }
-    if (x > lw - w2) { x = lw - w2; }
+    if (x < w2) {
+      x = w2;
+    }
+    if (x > lw - w2) {
+      x = lw - w2;
+    }
   }
 
   /**
    * Get the bounding box for this actor
    */
   float[] getBoundingBox() {
-    if(active==null) return null;
-    
+    if (active==null) return null;
+
     float[] bounds = active.sprite.getBoundingBox();
-    
+
     // transform the bounds, based on local translation/scale/rotation
-    if(r!=0) {
+    if (r!=0) {
       float x1=bounds[0], y1=bounds[1],
-            x2=bounds[2], y2=bounds[3],
-            x3=bounds[4], y3=bounds[5],
-            x4=bounds[6], y4=bounds[7];
+        x2=bounds[2], y2=bounds[3],
+        x3=bounds[4], y3=bounds[5],
+        x4=bounds[6], y4=bounds[7];
       // rotate
       bounds[0] = x1*cos(r) - y1*sin(r);
       bounds[1] = x1*sin(r) + y1*cos(r);
@@ -201,10 +212,14 @@ abstract class Actor extends Positionable {
       bounds[7] = x4*sin(r) + y4*cos(r);
     }
     // translate
-    bounds[0] += x+ox; bounds[1] += y+oy;  // top left
-    bounds[2] += x+ox; bounds[3] += y+oy;  // top right
-    bounds[4] += x+ox; bounds[5] += y+oy;  // bottom right
-    bounds[6] += x+ox; bounds[7] += y+oy;  // bottom left
+    bounds[0] += x+ox;
+    bounds[1] += y+oy;  // top left
+    bounds[2] += x+ox;
+    bounds[3] += y+oy;  // top right
+    bounds[4] += x+ox;
+    bounds[5] += y+oy;  // bottom right
+    bounds[6] += x+ox;
+    bounds[7] += y+oy;  // bottom left
 
     // done
     return bounds;
@@ -216,7 +231,7 @@ abstract class Actor extends Positionable {
    */
   float[] overlap(Actor other) {
     float[] overlap = super.overlap(other);
-    if(overlap==null || active==null || other.active==null) {
+    if (overlap==null || active==null || other.active==null) {
       return overlap;
     }
     //
@@ -234,21 +249,22 @@ abstract class Actor extends Positionable {
   void overlapOccurredWith(Actor other, float[] direction) {
     colliding = true;
   }
-  
+
   /**
    * What happens when we get hit
    */
-  void hit() { /* can be overwritten */ }
+  void hit() { /* can be overwritten */
+  }
 
   /**
    * attach an actor to a boundary, so that
    * impulse is redirected along boundary
    * surfaces.
-   */  
+   */
   void attachTo(Boundary boundary, float[] correction) {
     // don't add boundaries we're already attached to
-    if(boundaries.contains(boundary)) return;
-    
+    if (boundaries.contains(boundary)) return;
+
     // record attachment
     boundaries.add(boundary);
 
@@ -262,12 +278,12 @@ abstract class Actor extends Positionable {
 
     // call the blocked handler
     gotBlocked(boundary, correction, original);
- 
+
     // and then make sure to update the actor's position, as
     // otherwise it looks like we've stopped for 1 frame.
     update();
   }
-  
+
   /**
    * This boundary blocked our path.
    */
@@ -318,7 +334,7 @@ abstract class Actor extends Positionable {
    * and should not be called by anything else.
    */
   boolean isDisabled() {
-    if(disabledCounter > 0) {
+    if (disabledCounter > 0) {
       disabledCounter--;
       return true;
     }
@@ -350,8 +366,8 @@ abstract class Actor extends Positionable {
    * Draw preprocessing happens here.
    */
   void draw(float vx, float vy, float vw, float vh) {
-    if(!remove) handleInput();
-    super.draw(vx,vy,vw,vh);
+    if (!remove) handleInput();
+    super.draw(vx, vy, vw, vh);
   }
 
   /**
@@ -365,25 +381,25 @@ abstract class Actor extends Positionable {
    * Draw this actor.
    */
   void drawObject() {
-    if(active!=null) {
+    if (active!=null) {
       active.draw(disabledCounter>0);
       /*
       if(debug) {
-        noFill();
-        stroke(255,0,0);
-        float[] bounds = getBoundingBox();
-        beginShape();
-        vertex(bounds[0]-x,bounds[1]-y);
-        vertex(bounds[2]-x,bounds[3]-y);
-        vertex(bounds[4]-x,bounds[5]-y);
-        vertex(bounds[6]-x,bounds[7]-y);
-        endShape(CLOSE);
-      }
-      */
+       noFill();
+       stroke(255,0,0);
+       float[] bounds = getBoundingBox();
+       beginShape();
+       vertex(bounds[0]-x,bounds[1]-y);
+       vertex(bounds[2]-x,bounds[3]-y);
+       vertex(bounds[4]-x,bounds[5]-y);
+       vertex(bounds[6]-x,bounds[7]-y);
+       endShape(CLOSE);
+       }
+       */
     }
   }
 
-// ====== KEY HANDLING ======
+  // ====== KEY HANDLING ======
 
   protected final boolean[] locked = new boolean[256];
   protected final boolean[] keyDown = new boolean[256];
@@ -391,28 +407,34 @@ abstract class Actor extends Positionable {
 
   // if pressed, and part of our known keyset, mark key as "down"
   private void setIfTrue(int mark, int target) {
-    if(!locked[target]) {
-      if(mark==target) {
-        keyDown[target] = true; }}}
+    if (!locked[target]) {
+      if (mark==target) {
+        keyDown[target] = true;
+      }
+    }
+  }
 
   // if released, and part of our known keyset, mark key as "released"
   private void unsetIfTrue(int mark, int target) {
-    if(mark==target) {
+    if (mark==target) {
       locked[target] = false;
-      keyDown[target] = false; }}
+      keyDown[target] = false;
+    }
+  }
 
   // lock a key so that it cannot be triggered repeatedly
   protected void ignore(char key) {
     int keyCode = int(key);
     locked[keyCode] = true;
-    keyDown[keyCode] = false; }
+    keyDown[keyCode] = false;
+  }
 
   // add a key listener
   protected void handleKey(char key) {
     int keyCode = int(key),
-        len = keyCodes.length;
+      len = keyCodes.length;
     int[] _tmp = new int[len+1];
-    arrayCopy(keyCodes,0,_tmp,0,len);
+    arrayCopy(keyCodes, 0, _tmp, 0, len);
     _tmp[len] = keyCode;
     keyCodes = _tmp;
   }
@@ -422,23 +444,31 @@ abstract class Actor extends Positionable {
     int keyCode = int(key);
     return keyDown[keyCode];
   }
-  
+
   protected boolean noKeysDown() {
-    for(boolean b: keyDown) { if(b) return false; }
-    for(boolean b: locked) { if(b) return false; }
+    for (boolean b : keyDown) {
+      if (b) return false;
+    }
+    for (boolean b : locked) {
+      if (b) return false;
+    }
     if (physCon.getJump() || physCon.getCrouch() || physCon.getMovement() != 0) return false;
     return true;
   }
 
   // handle key presses
   void keyPressed(char key, int keyCode) {
-    for(int i: keyCodes) {
-      setIfTrue(keyCode, i); }}
+    for (int i : keyCodes) {
+      setIfTrue(keyCode, i);
+    }
+  }
 
   // handle key releases
   void keyReleased(char key, int keyCode) {
-    for(int i: keyCodes) {
-      unsetIfTrue(keyCode, i); }}
+    for (int i : keyCodes) {
+      unsetIfTrue(keyCode, i);
+    }
+  }
 
   /**
    * Does the indicated x/y coordinate fall inside this drawable thing's region?
@@ -448,22 +478,30 @@ abstract class Actor extends Positionable {
     return active.over(_x - getX(), _y - getY());
   }
 
-  void mouseMoved(int mx, int my) {}
-  void mousePressed(int mx, int my, int button) {}
-  void mouseDragged(int mx, int my, int button) {}
-  void mouseReleased(int mx, int my, int button) {}
-  void mouseClicked(int mx, int my, int button) {}
+  void mouseMoved(int mx, int my) {
+  }
+  void mousePressed(int mx, int my, int button) {
+  }
+  void mouseDragged(int mx, int my, int button) {
+  }
+  void mouseReleased(int mx, int my, int button) {
+  }
+  void mouseClicked(int mx, int my, int button) {
+  }
 
-// ====== ABSTRACT METHODS ======
+  // ====== ABSTRACT METHODS ======
 
   // token implementation
-  void handleInput() { }
+  void handleInput() {
+  }
 
   // token implementation
-  void handleStateFinished(State which) { }
+  void handleStateFinished(State which) {
+  }
 
   // token implementation
-  void pickedUp(Pickup pickup) { }
+  void pickedUp(Pickup pickup) {
+  }
 }
 /**
  * Boundaries are unidirectionally passable,
@@ -472,25 +510,29 @@ abstract class Actor extends Positionable {
  */
 class Boundary extends Positionable {
   private float PI2 = 2*PI;
-  
+
   // things can listen for collisions on this boundary
   ArrayList<BoundaryCollisionListener> listeners;
-  
+
   /**
    * Add a collision listener to this boundary
    */
-  void addListener(BoundaryCollisionListener l) { listeners.add(l); }
-  
+  void addListener(BoundaryCollisionListener l) {
+    listeners.add(l);
+  }
+
   /**
    * remove a collision listener from this boundary
    */
-  void removeListener(BoundaryCollisionListener l) { listeners.remove(l); }
-  
+  void removeListener(BoundaryCollisionListener l) {
+    listeners.remove(l);
+  }
+
   /**
    * notify all listners that a collision occurred.
    */
   void notifyListeners(Actor actor, float[] correction) {
-    for(BoundaryCollisionListener l: listeners) {
+    for (BoundaryCollisionListener l : listeners) {
       l.collisionOccured(this, actor, correction);
     }
   }
@@ -505,9 +547,9 @@ class Boundary extends Positionable {
 
   // boundaries can be linked
   Boundary prev, next;
-  
+
   float boundingThreshold = 1.5;
-  
+
   boolean disabled = false;
 
   /**
@@ -520,7 +562,7 @@ class Boundary extends Positionable {
     x = x1;
     y = y1;
     xw = x2;
-    yh = y2; 
+    yh = y2;
     // deltas
     dx = x2-x1;
     dy = y2-y1;
@@ -530,7 +572,7 @@ class Boundary extends Positionable {
     glide = 1.0;
     listeners = new ArrayList<BoundaryCollisionListener>();
   }
-  
+
   /**
    * Update our bounding box information
    */
@@ -542,7 +584,7 @@ class Boundary extends Positionable {
     miny = min(y, yh);
     maxy = max(y, yh);
   }
-  
+
   /**
    * Update our angle in the world
    */
@@ -556,12 +598,12 @@ class Boundary extends Positionable {
   }
 
   void setPosition(float _x, float _y) {
-    super.setPosition(_x,_y);
+    super.setPosition(_x, _y);
     updateBounds();
   }
-  
+
   void moveBy(float dx, float dy) {
-    super.moveBy(dx,dy);
+    super.moveBy(dx, dy);
     updateBounds();
   }
 
@@ -569,23 +611,31 @@ class Boundary extends Positionable {
    * This boundary is part of a chain, and
    * the previous boundary is:
    */
-  void setPrevious(Boundary b) { prev = b; }
+  void setPrevious(Boundary b) {
+    prev = b;
+  }
 
   /**
    * This boundary is part of a chain, and
    * the next boundary is:
    */
-  void setNext(Boundary b) { next = b; }
+  void setNext(Boundary b) {
+    next = b;
+  }
 
   /**
    * Enable this boundary
    */
-  void enable() { disabled = false; }
+  void enable() {
+    disabled = false;
+  }
 
   /**
    * Disable this boundary
    */
-  void disable() { disabled = true; }
+  void disable() {
+    disabled = true;
+  }
 
   /**
    * Is this positionable actually
@@ -594,17 +644,21 @@ class Boundary extends Positionable {
   // FIXME: this is not the correct implementation
   boolean supports(Positionable thing) {
     float[] bbox = thing.getBoundingBox(), nbox = new float[8];
-    
+
     // shortcut on "this thing has already been removed"
     if (bbox == null) return false;
 
     // First, translate all coordinates so that they're
     // relative to the boundary's (x,y) coordinate.
-    bbox[0] -= x;   bbox[1] -= y;
-    bbox[2] -= x;   bbox[3] -= y;
-    bbox[4] -= x;   bbox[5] -= y;
-    bbox[6] -= x;   bbox[7] -= y;
-   
+    bbox[0] -= x;
+    bbox[1] -= y;
+    bbox[2] -= x;
+    bbox[3] -= y;
+    bbox[4] -= x;
+    bbox[5] -= y;
+    bbox[6] -= x;
+    bbox[7] -= y;
+
     // Then, rotate the bounding box so that it's
     // axis-aligned with the boundary line.
     nbox[0] = bbox[0] * cosma - bbox[1] * sinma;
@@ -615,16 +669,16 @@ class Boundary extends Positionable {
     nbox[5] = bbox[4] * sinma + bbox[5] * cosma;
     nbox[6] = bbox[6] * cosma - bbox[7] * sinma;
     nbox[7] = bbox[6] * sinma + bbox[7] * cosma;
-    
+
     // Get new bounding box minima/maxima
-    float mx = min(min(nbox[0],nbox[2]),min(nbox[4],nbox[6])),
-          MX = max(max(nbox[0],nbox[2]),max(nbox[4],nbox[6])),
-          my = min(min(nbox[1],nbox[3]),min(nbox[5],nbox[7])),
-          MY = max(max(nbox[1],nbox[3]),max(nbox[5],nbox[7]));
+    float mx = min(min(nbox[0], nbox[2]), min(nbox[4], nbox[6])),
+      MX = max(max(nbox[0], nbox[2]), max(nbox[4], nbox[6])),
+      my = min(min(nbox[1], nbox[3]), min(nbox[5], nbox[7])),
+      MY = max(max(nbox[1], nbox[3]), max(nbox[5], nbox[7]));
 
     // Now, determine whether we're "off" the boundary...
     boolean outOfBounds = (mx > length) || (MX < 0) || (MY<-1.99);
-    
+
     // if the thing's not out of bounds, it's supported.
     return !outOfBounds;
   }
@@ -634,7 +688,7 @@ class Boundary extends Positionable {
    * the "allowed" direction, don't bother collision detection.
    */
   boolean allowPassThrough(float ix, float iy) {
-    float[] aligned = CollisionDetection.translateRotate(0,0,ix,iy, 0,0,dx,dy, angle,cosma,sinma);
+    float[] aligned = CollisionDetection.translateRotate(0, 0, ix, iy, 0, 0, dx, dy, angle, cosma, sinma);
     return (aligned[3] < 0);
   }
 
@@ -642,9 +696,11 @@ class Boundary extends Positionable {
    * redirect a force along this boundary's surface.
    */
   float[] redirectForce(float fx, float fy) {
-    float[] redirected = {fx,fy};
-    if(allowPassThrough(fx,fy)) { return redirected; }
-    float[] tr = CollisionDetection.translateRotate(0,0,fx,fy, 0,0,dx,dy, angle,cosma,sinma);
+    float[] redirected = {fx, fy};
+    if (allowPassThrough(fx, fy)) {
+      return redirected;
+    }
+    float[] tr = CollisionDetection.translateRotate(0, 0, fx, fy, 0, 0, dx, dy, angle, cosma, sinma);
     redirected[0] = glide * tr[2] * cosa;
     redirected[1] = glide * tr[2] * sina;
     return redirected;
@@ -654,7 +710,7 @@ class Boundary extends Positionable {
    * redirect a force along this boundary's surface for a specific actor
    */
   float[] redirectForce(Positionable p, float fx, float fy) {
-    return redirectForce(fx,fy);
+    return redirectForce(fx, fy);
   }
 
   /**
@@ -692,7 +748,9 @@ class Boundary extends Positionable {
   /**
    * Useful for debugging
    */
-  String toString() { return x+","+y+","+xw+","+yh; }
+  String toString() {
+    return x+","+y+","+xw+","+yh;
+  }
 }
 /**
  * Things can listen to boundary collisions for a boundary
@@ -709,9 +767,11 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
 
   // are the boundaries active?
   boolean bounding = true;
-  
+
   // simple constructor
-  BoundedInteractor(String name) { this(name,0,0); }
+  BoundedInteractor(String name) {
+    this(name, 0, 0);
+  }
 
   // full constructor
   BoundedInteractor(String name, float dampening_x, float dampening_y) {
@@ -720,11 +780,11 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
   }
 
   // add a boundary
-  void addBoundary(Boundary boundary) { 
-    boundary.setImpulseCoefficients(ixF,iyF);
+  void addBoundary(Boundary boundary) {
+    boundary.setImpulseCoefficients(ixF, iyF);
     boundaries.add(boundary);
   }
-  
+
   // add a boundary, and register as listener for collisions on it
   void addBoundary(Boundary boundary, boolean listen) {
     addBoundary(boundary);
@@ -734,7 +794,7 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
   // FIXME: make this make sense, because setting 'next'
   //        should only work on open-bounded interactors.
   void setNext(BoundedInteractor next) {
-    if(boundaries.size()==1) {
+    if (boundaries.size()==1) {
       boundaries.get(0).setNext(next.boundaries.get(0));
     }
   }
@@ -742,7 +802,7 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
   // FIXME: make this make sense, because setting 'previous'
   //        should only work on open-bounded interactors.
   void setPrevious(BoundedInteractor prev) {
-    if(boundaries.size()==1) {
+    if (boundaries.size()==1) {
       boundaries.get(0).setPrevious(prev.boundaries.get(0));
     }
   }
@@ -750,7 +810,7 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
   // enable all boundaries
   void enableBoundaries() {
     bounding = true;
-    for(Boundary b: boundaries) {
+    for (Boundary b : boundaries) {
       b.enable();
     }
   }
@@ -758,12 +818,12 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
   // disable all boundaries
   void disableBoundaries() {
     bounding = false;
-    for(int b=boundaries.size()-1; b>=0; b--) {
+    for (int b=boundaries.size()-1; b>=0; b--) {
       Boundary boundary = boundaries.get(b);
       boundary.disable();
     }
   }
-  
+
   /**
    * We must make sure to remove all
    * boundaries when we are removed.
@@ -773,14 +833,14 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
     boundaries = new ArrayList<Boundary>();
     super.removeActor();
   }
-  
+
   // draw boundaries
   void drawBoundaries(float x, float y, float w, float h) {
-    for(Boundary b: boundaries) {
-      b.draw(x,y,w,h);
+    for (Boundary b : boundaries) {
+      b.draw(x, y, w, h);
     }
   }
-  
+
   /**
    * Is something attached to one of our boundaries?
    */
@@ -788,7 +848,7 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
     // no passengers
     return false;
   }
-  
+
   /**
    * listen to collisions on bounded boundaries
    */
@@ -803,13 +863,13 @@ abstract class BoundedInteractor extends Interactor implements BoundaryCollision
     float dx = x-previous.x;
     float dy = y-previous.y;
     // if it's not 0, move the boundaries
-    if(dx!=0 && dy!=0) {
-      for(Boundary b: boundaries) {
+    if (dx!=0 && dy!=0) {
+      for (Boundary b : boundaries) {
         // FIXME: somehow this goes wrong when the
         // interactor is contrained by another
         // boundary, where the actor moves, but the
         // associated boundary for some reason doesn't.
-        b.moveBy(dx,dy);
+        b.moveBy(dx, dy);
       }
     }
   }
@@ -824,7 +884,9 @@ static class CollisionDetection {
    * Static classes need global sketch binding
    */
   private static PApplet sketch;
-  public static void init(PApplet s) { sketch = s; }
+  public static void init(PApplet s) {
+    sketch = s;
+  }
 
 
   /**
@@ -836,8 +898,8 @@ static class CollisionDetection {
     if (a.remove) return;
     // no interaction if actor has not moved.
     if (a.x == a.previous.x && a.y == a.previous.y) return;
-    float[] correction = blocks(b,a);
-    if(correction != null) {
+    float[] correction = blocks(b, a);
+    if (correction != null) {
       b.notifyListeners(a, correction);
       a.attachTo(b, correction);
     }
@@ -850,8 +912,8 @@ static class CollisionDetection {
   static float[] blocks(Boundary b, Actor a)
   {
     float[] current = a.getBoundingBox(),
-            previous = a.previous.getBoundingBox(),
-            line = {b.x, b.y, b.xw, b.yh};
+      previous = a.previous.getBoundingBox(),
+      line = {b.x, b.y, b.xw, b.yh};
     return CollisionDetection.getLineRectIntersection(line, previous, current);
   }
 
@@ -866,62 +928,77 @@ static class CollisionDetection {
    */
   static float[] getLineRectIntersection(float[] line, float[] previous, float[] current)
   {
-    if(debug) sketch.println(sketch.frameCount + " ***");    
-    if(debug) sketch.println(sketch.frameCount + ">  testing against: "+arrayToString(line));
-    if(debug) sketch.println(sketch.frameCount + ">   previous: "+arrayToString(previous));
-    if(debug) sketch.println(sketch.frameCount + ">   current : "+arrayToString(current));
+    if (debug) sketch.println(sketch.frameCount + " ***");
+    if (debug) sketch.println(sketch.frameCount + ">  testing against: "+arrayToString(line));
+    if (debug) sketch.println(sketch.frameCount + ">   previous: "+arrayToString(previous));
+    if (debug) sketch.println(sketch.frameCount + ">   current : "+arrayToString(current));
 
     // First, let's do some dot-product math, to find out whether or not
     // the actor's bounding box is even in range of the boundary.
     float x1=line[0], y1=line[1], x2=line[2], y2=line[3],
-          fx = current[0] - previous[0],
-          fy = current[1] - previous[1],
-          pv=PI/2.0,
-          dx = x2-x1,
-          dy = y2-y1,
-          rdx = dx*cos(pv) - dy*sin(pv),
-          rdy = dx*sin(pv) + dy*cos(pv);
-          
+      fx = current[0] - previous[0],
+      fy = current[1] - previous[1],
+      pv=PI/2.0,
+      dx = x2-x1,
+      dy = y2-y1,
+      rdx = dx*cos(pv) - dy*sin(pv),
+      rdy = dx*sin(pv) + dy*cos(pv);
+
     // is the delta in a permitted direction? If so, we don't have to do
     // intersection detection because there won't be any.
     float dotproduct = getDotProduct(rdx, rdy, fx, fy);
-    if(dotproduct<0) { return null; }
+    if (dotproduct<0) {
+      return null;
+    }
 
     // then: in-range checks. If not in range, no need to do the more
     //       complicated intersection detections checks.
 
     // determine range w.r.t. the starting point of the boundary.
-    float[] dotProducts_S_P = getDotProducts(x1,y1,x2,y2, previous);
-    float[] dotProducts_S_C = getDotProducts(x1,y1,x2,y2, current);
+    float[] dotProducts_S_P = getDotProducts(x1, y1, x2, y2, previous);
+    float[] dotProducts_S_C = getDotProducts(x1, y1, x2, y2, current);
 
     // determine range w.r.t. the end point of the boundary.
-    float[] dotProducts_E_P = getDotProducts(x2,y2,x1,y1, previous);
-    float[] dotProducts_E_C = getDotProducts(x2,y2,x1,y1, current);
+    float[] dotProducts_E_P = getDotProducts(x2, y2, x1, y1, previous);
+    float[] dotProducts_E_C = getDotProducts(x2, y2, x1, y1, current);
 
     // determine 'sidedness', relative to the boundary.
-    float[] dotProducts_P = getDotProducts(x1,y1,x1+rdx,y1+rdy, previous);
-    float[] dotProducts_C = getDotProducts(x1,y1,x1+rdx,y1+rdy, current);
+    float[] dotProducts_P = getDotProducts(x1, y1, x1+rdx, y1+rdy, previous);
+    float[] dotProducts_C = getDotProducts(x1, y1, x1+rdx, y1+rdy, current);
 
     // compute the relevant feature values based on the dot products:
     int inRangeSp = 4, inRangeSc = 4,
-        inRangeEp = 4, inRangeEc = 4,
-        abovePrevious = 0, aboveCurrent = 0;
-    for(int i=0; i<8; i+=2) {
-      if (dotProducts_S_P[i] < 0) { inRangeSp--; }
-      if (dotProducts_S_C[i] < 0) { inRangeSc--; }
-      if (dotProducts_E_P[i] < 0) { inRangeEp--; }
-      if (dotProducts_E_C[i] < 0) { inRangeEc--; }
-      if (dotProducts_P[i] <= 0) { abovePrevious++; }
-      if (dotProducts_C[i] <= 0) { aboveCurrent++; }}
+      inRangeEp = 4, inRangeEc = 4,
+      abovePrevious = 0, aboveCurrent = 0;
+    for (int i=0; i<8; i+=2) {
+      if (dotProducts_S_P[i] < 0) {
+        inRangeSp--;
+      }
+      if (dotProducts_S_C[i] < 0) {
+        inRangeSc--;
+      }
+      if (dotProducts_E_P[i] < 0) {
+        inRangeEp--;
+      }
+      if (dotProducts_E_C[i] < 0) {
+        inRangeEc--;
+      }
+      if (dotProducts_P[i] <= 0) {
+        abovePrevious++;
+      }
+      if (dotProducts_C[i] <= 0) {
+        aboveCurrent++;
+      }
+    }
 
-    if(debug) sketch.println(sketch.frameCount +">    dotproduct result: start="+inRangeSp+"/"+inRangeSc+", end="+inRangeEp+"/"+inRangeEc+", sided="+abovePrevious+"/"+aboveCurrent);
+    if (debug) sketch.println(sketch.frameCount +">    dotproduct result: start="+inRangeSp+"/"+inRangeSc+", end="+inRangeEp+"/"+inRangeEc+", sided="+abovePrevious+"/"+aboveCurrent);
 
     // make sure to short-circuit if the actor cannot
     // interact with the boundary because it is out of range.
     boolean inRangeForStart = (inRangeSp == 0 && inRangeSc == 0);
     boolean inRangeForEnd = (inRangeEp == 0 && inRangeEc == 0);
     if (inRangeForStart || inRangeForEnd) {
-      if(debug) sketch.println(sketch.frameCount +">   this boundary is not involved in collisions for this frame (out of range).");
+      if (debug) sketch.println(sketch.frameCount +">   this boundary is not involved in collisions for this frame (out of range).");
       return null;
     }
 
@@ -929,10 +1006,10 @@ static class CollisionDetection {
     // both previous and current frame actor boxes are above the boundary,
     // then we don't have to bother with intersection detection.
     if (abovePrevious==4 && aboveCurrent==4) {
-      if(debug) sketch.println(sketch.frameCount +">   this box is not involved in collisions for this frame (inherently safe 'above' locations).");
+      if (debug) sketch.println(sketch.frameCount +">   this box is not involved in collisions for this frame (inherently safe 'above' locations).");
       return null;
-    } else if(0 < abovePrevious && abovePrevious < 4) {
-      if(debug) sketch.println(sketch.frameCount +">   this box is not involved in collisions for this frame (never fully went through boundary).");
+    } else if (0 < abovePrevious && abovePrevious < 4) {
+      if (debug) sketch.println(sketch.frameCount +">   this box is not involved in collisions for this frame (never fully went through boundary).");
       return null;
     }
 
@@ -948,10 +1025,8 @@ static class CollisionDetection {
       // like full containment, where the actor's bounding
       // box is fully contained by the boundary's box.
       found = true;
-      if(debug) sketch.println(sketch.frameCount +">     collision detected (due to full containment).");
-    }
-
-    else {
+      if (debug) sketch.println(sketch.frameCount +">     collision detected (due to full containment).");
+    } else {
       // We're in bounds: do box/box intersection checking
       // using the 'previous' box and the boundary-box.
       dx = previous[0] - current[0];
@@ -959,20 +1034,20 @@ static class CollisionDetection {
 
       // form boundary box
       float[] bbox = {line[0], line[1],
-                      line[2], line[3],
-                      line[2]+dx, line[3]+dy,
-                      line[0]+dx, line[1]+dy};
+        line[2], line[3],
+        line[2]+dx, line[3]+dy,
+        line[0]+dx, line[1]+dy};
 
       // do any of the "previous" edges intersect
       // with any of the "boundary box" edges?
-      int i,j;
+      int i, j;
       float[] p = previous, b = bbox, intersection;
-      for(i=0; i<8; i+=2) {
-        for(j=0; j<8; j+=2) {
+      for (i=0; i<8; i+=2) {
+        for (j=0; j<8; j+=2) {
           intersection = getLineLineIntersection(p[i], p[i+1], p[(i+2)%8], p[(i+3)%8], b[j], b[j+1], b[(j+2)%8], b[(j+3)%8], false, true);
           if (intersection != null) {
             found = true;
-            if(debug) sketch.println(sketch.frameCount +">     collision detected on a box edge (box overlap).");
+            if (debug) sketch.println(sketch.frameCount +">     collision detected on a box edge (box overlap).");
           }
         }
       }
@@ -980,14 +1055,15 @@ static class CollisionDetection {
 
     // Have we signaled any overlap?
     if (found) {
-      float[] distances = getCornerDistances(x1,y1,x2,y2, previous, current);
+      float[] distances = getCornerDistances(x1, y1, x2, y2, previous, current);
       int[] corners = rankCorners(distances);
 
-      if(debug) {
+      if (debug) {
         sketch.print(sketch.frameCount + ">      ");
-        for(int i=0; i<4; i++) {
+        for (int i=0; i<4; i++) {
           sketch.print(corners[i]+"="+distances[corners[i]]);
-          if(i<3) sketch.print(", "); }
+          if (i<3) sketch.print(", ");
+        }
         sketch.println();
       }
 
@@ -995,26 +1071,26 @@ static class CollisionDetection {
       // box that will "hit" the boundary first.
       int corner = 0;
       float xp = previous[corners[corner]],
-            yp = previous[corners[corner]+1],
-            xc = current[corners[corner]],
-            yc = current[corners[corner]+1];
+        yp = previous[corners[corner]+1],
+        xc = current[corners[corner]],
+        yc = current[corners[corner]+1];
 
       // The trajectory for this point may intersect with
       // the boundary. If it does, we'll have all the information
       // we need to move the actor back along its trajectory by
       // an amount that will place it "on" the boundary, at the right spot.
-      float[] intersection = getLineLineIntersection(xp,yp,xc,yc, x1,y1,x2,y2, false, true);
+      float[] intersection = getLineLineIntersection(xp, yp, xc, yc, x1, y1, x2, y2, false, true);
 
       if (intersection==null) {
-        if(debug) println("nearest-to-boundary is actually not on the boundary itself. More complex math is required!");
+        if (debug) println("nearest-to-boundary is actually not on the boundary itself. More complex math is required!");
 
         // it's also possible that the first corner to hit the boundary
         // actually never touches the boundary because it intersects only
         // if the boundary is infinitely long. So... let's make that happen:
-        intersection = getLineLineIntersection(xp,yp,xc,yc, x1,y1,x2,y2, false, false);
+        intersection = getLineLineIntersection(xp, yp, xc, yc, x1, y1, x2, y2, false, false);
 
         if (intersection==null) {
-          if(debug) println("line extension alone is not enoough...");
+          if (debug) println("line extension alone is not enoough...");
 
           // FIXME: this is not satisfactory! A real solution should be implemented!
           return new float[]{xp-xc, yp-yc}; // effect a full rewind for now
@@ -1030,7 +1106,7 @@ static class CollisionDetection {
       dx = intersection[0] - xc;
       dy = intersection[1] - yc;
 
-      if(debug) sketch.println(sketch.frameCount +">      dx: "+dx+", dy: "+dy);
+      if (debug) sketch.println(sketch.frameCount +">      dx: "+dx+", dy: "+dy);
 
       return new float[]{dx, dy};
     }
@@ -1044,10 +1120,10 @@ static class CollisionDetection {
    * to the bounding box array format.
    */
   static float[] getCornerDistances(float x1, float y1, float x2, float y2, float[] previous, float[] current) {
-    float[] distances = {0,0,0,0,0,0,0,0}, intersection;
+    float[] distances = {0, 0, 0, 0, 0, 0, 0, 0}, intersection;
     float dx, dy;
-    for(int i=0; i<8; i+=2) {
-      intersection = getLineLineIntersection(x1,y1,x2,y2, previous[i], previous[i+1], current[i], current[i+1], false, false);
+    for (int i=0; i<8; i+=2) {
+      intersection = getLineLineIntersection(x1, y1, x2, y2, previous[i], previous[i+1], current[i], current[i+1], false, false);
       if (intersection == null) {
         continue;
       }
@@ -1089,7 +1165,7 @@ static class CollisionDetection {
       t1 = t1 < 0 ? 0 : t1 > 1 ? 1 : t1;
       t2 = t2 < 0 ? 0 : t2 > 1 ? 1 : t2;
       return new float[]{(x4 - x3) * t1 + x3, (y4 - y3) * t1 + y3,
-              (x4 - x3) * t2 + x3, (y4 - y3) * t2 + y3};
+        (x4 - x3) * t2 + x3, (y4 - y3) * t2 + y3};
     }
     // not colinear - find the intersection point
     else {
@@ -1097,9 +1173,9 @@ static class CollisionDetection {
       float y = (a1 * c2 - a2 * c1) / d;
       // make sure the point can be found on both segments.
       if (segments && (x < min(x1, x2) - epsilon || max(x1, x2) + epsilon < x ||
-                       y < min(y1, y2) - epsilon || max(y1, y2) + epsilon < y ||
-                       x < min(x3, x4) - epsilon || max(x3, x4) + epsilon < x ||
-                       y < min(y3, y4) - epsilon || max(y3, y4) + epsilon < y)) {
+        y < min(y1, y2) - epsilon || max(y1, y2) + epsilon < y ||
+        x < min(x3, x4) - epsilon || max(x3, x4) + epsilon < x ||
+        y < min(y3, y4) - epsilon || max(y3, y4) + epsilon < y)) {
         // not on either, or both, segments.
         return null;
       }
@@ -1115,14 +1191,14 @@ static class CollisionDetection {
    */
   static float[] getDotProducts(float ox, float oy, float tx, float ty, float[] bbox) {
     float dotx = tx-ox, doty = ty-oy,
-          dx, dy, len, dotproduct;
+      dx, dy, len, dotproduct;
 
     float[] dotProducts = new float[8];
 
-    for(int i=0; i<8; i+=2) {
+    for (int i=0; i<8; i+=2) {
       dx = bbox[i]-ox;
       dy = bbox[i+1]-oy;
-      dotproduct = getDotProduct(dotx,doty, dx, dy);
+      dotproduct = getDotProduct(dotx, doty, dx, dy);
       dotProducts[i] = dotproduct;
     }
 
@@ -1135,7 +1211,7 @@ static class CollisionDetection {
   static float getDotProduct(float dx1, float dy1, float dx2, float dy2) {
     // normalise both vectors
     float l1 = sqrt(dx1*dx1 + dy1*dy1),
-          l2 = sqrt(dx2*dx2 + dy2*dy2);
+      l2 = sqrt(dx2*dx2 + dy2*dy2);
     if (l1==0 || l2==0) return 0;
     dx1 /= l1;
     dy1 /= l1;
@@ -1155,28 +1231,41 @@ static class CollisionDetection {
   // FIXME: this is a pretty fast code, but there might be
   //        better ways to achieve the desired result.
   static int[] rankCorners(float[] distances) {
-    int[] corners = {0,0,0,0};
+    int[] corners = {0, 0, 0, 0};
     float corner1v=999999, corner2v=corner1v, corner3v=corner1v, corner4v=corner1v, distance;
     int   corner1=-1, corner2=-1, corner3=-1, corner4=-1;
 
-    for(int i=0; i<8; i+=2) {
+    for (int i=0; i<8; i+=2) {
       distance = distances[i];
       if (distance < corner1v) {
-        corner4v = corner3v;  corner4 = corner3;
-        corner3v = corner2v;  corner3 = corner2;
-        corner2v = corner1v;  corner2 = corner1;
-        corner1v = distance;  corner1 = i;
-        continue; }
+        corner4v = corner3v;
+        corner4 = corner3;
+        corner3v = corner2v;
+        corner3 = corner2;
+        corner2v = corner1v;
+        corner2 = corner1;
+        corner1v = distance;
+        corner1 = i;
+        continue;
+      }
       if (distance < corner2v) {
-        corner4v = corner3v;  corner4 = corner3;
-        corner3v = corner2v;  corner3 = corner2;
-        corner2v = distance;  corner2 = i;
-        continue; }
+        corner4v = corner3v;
+        corner4 = corner3;
+        corner3v = corner2v;
+        corner3 = corner2;
+        corner2v = distance;
+        corner2 = i;
+        continue;
+      }
       if (distance < corner3v) {
-        corner4v = corner3v;  corner4 = corner3;
-        corner3v = distance;  corner3 = i;
-        continue; }
-      corner4v = distance;  corner4 = i;
+        corner4v = corner3v;
+        corner4 = corner3;
+        corner3v = distance;
+        corner3 = i;
+        continue;
+      }
+      corner4v = distance;
+      corner4 = i;
     }
 
     // Set up the corners, ranked by
@@ -1194,9 +1283,10 @@ static class CollisionDetection {
    * information implies it's safe, or blocked.
    */
   static boolean permitted(float[] dotProducts) {
-    for(int i=0; i<8; i+=2) {
+    for (int i=0; i<8; i+=2) {
       if (dotProducts[i]>0)
-        return true; }
+        return true;
+    }
     return false;
   }
 
@@ -1213,17 +1303,20 @@ static class CollisionDetection {
   static float[] translateRotate(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float angle, float cosine, float sine)
   {
     // First, translate all coordinates so that x3/y3 lies on 0/0
-    x1 -= x3;   y1 -= y3;
-    x2 -= x3;   y2 -= y3;
-    x4 -= x3;   y4 -= y3;
+    x1 -= x3;
+    y1 -= y3;
+    x2 -= x3;
+    y2 -= y3;
+    x4 -= x3;
+    y4 -= y3;
 
     // Rotate (x1'/y1') about (0,0)
     float x1n = x1 * cosine - y1 * sine,
-           y1n = x1 * sine + y1 * cosine;
+      y1n = x1 * sine + y1 * cosine;
 
     // Rotate (x2'/y2') about (0,0)
     float x2n = x2 * cosine - y2 * sine,
-           y2n = x2 * sine + y2 * cosine;
+      y2n = x2 * sine + y2 * cosine;
 
     // Rotate (x4'/y4') about (0,0)
     float x4n = x4 * cosine - y4 * sine;
@@ -1248,9 +1341,12 @@ static class CollisionDetection {
    */
   static String arrayToString(float[] arr) {
     String str = "";
-    for(int i=0; i<arr.length; i++) {
+    for (int i=0; i<arr.length; i++) {
       str += int(100*arr[i])/100.0;
-      if(i<arr.length-1) { str += ", "; }}
+      if (i<arr.length-1) {
+        str += ", ";
+      }
+    }
     return str;
   }
 }
@@ -1265,13 +1361,13 @@ class Decal extends Sprite {
 
   // indicates whether to kill off this decal
   boolean remove = false;
-  
+
   // indicates whether this is an auto-expiring decal
   boolean expiring = false;
 
   // indicates how long this decal should live
   protected int duration = -1;
-  
+
   // decals can be owned by something
   Positionable owner = null;
 
@@ -1293,7 +1389,7 @@ class Decal extends Sprite {
   Decal(String spritesheet, int rows, int columns, float x, float y, int duration) {
     this(spritesheet, rows, columns, x, y, true, duration);
   }
-  
+
   /**
    * full constructor (1 x 1 spritesheet)
    */
@@ -1306,18 +1402,21 @@ class Decal extends Sprite {
    */
   private Decal(String spritesheet, int rows, int columns, float x, float y, boolean expiring, int duration) {
     super(spritesheet, rows, columns);
-    setPosition(x,y);
+    setPosition(x, y);
     this.expiring = expiring;
     this.duration = duration;
-    if(expiring) { setPath(); }
+    if (expiring) {
+      setPath();
+    }
   }
 
   /**
    * subclasses must implement the path on which
    * decals travel before they expire
    */
-  void setPath() {}
-  
+  void setPath() {
+  }
+
   /**
    * decals can be owned, in which case they inherit their
    * position from their owner.
@@ -1327,18 +1426,21 @@ class Decal extends Sprite {
   }
 
   // PREVENT PJS FROM GOING INTO AN ACCIDENTAL HIERARCHY LOOP
-  void draw() { super.draw(); }
-  void draw(float x, float y) { super.draw(x,y); }
+  void draw() {
+    super.draw();
+  }
+  void draw(float x, float y) {
+    super.draw(x, y);
+  }
 
   /**
    * Once expired, decals are cleaned up in Level
    */
   void draw(float vx, float vy, float vw, float vh) {
-    if(!expiring || duration-->0) {
-      super.draw(); 
-    }
-    else { 
-      remove = true; 
+    if (!expiring || duration-->0) {
+      super.draw();
+    } else {
+      remove = true;
     }
   }
 }
@@ -1367,7 +1469,7 @@ Screen activeScreen = null;
 
 // Necessary for Processing 3
 void settings() {
-  size(screenWidth, screenHeight, P2D); 
+  size(screenWidth, screenHeight, P2D);
 }
 
 
@@ -1380,7 +1482,8 @@ void setup() {
   try {
     // processing 2?
     size(screenWidth, screenHeight, P2D);
-  } catch (Exception e) {
+  }
+  catch (Exception e) {
     // processing 3 will have already called settings()
   }
   noLoop();
@@ -1390,7 +1493,7 @@ void setup() {
   SoundManager.init(this);
   CollisionDetection.init(this);
   initialize();
-  
+
   frameRate(20);
   println("Available serial ports:");
   for (int i = 0; i<Serial.list().length; i++) {
@@ -1401,30 +1504,50 @@ void setup() {
 }
 
 // draw loop
-void draw() { 
-  activeScreen.draw(); 
+void draw() {
+  activeScreen.draw();
   SoundManager.draw();
   physCon.mainLoop();
+  //frameRate(20+(19*physCon.getFramerateMod()));
 }
 
 // event handling
-void keyPressed()    { activeScreen.keyPressed(key, keyCode); }
-void keyReleased()   { activeScreen.keyReleased(key, keyCode); }
-void mouseMoved()    { activeScreen.mouseMoved(mouseX, mouseY); }
-void mousePressed()  { SoundManager.clicked(mouseX,mouseY); activeScreen.mousePressed(mouseX, mouseY, mouseButton); }
-void mouseDragged()  { activeScreen.mouseDragged(mouseX, mouseY, mouseButton); }
-void mouseReleased() { activeScreen.mouseReleased(mouseX, mouseY, mouseButton); }
-void mouseClicked()  { activeScreen.mouseClicked(mouseX, mouseY, mouseButton); }
+void keyPressed() {
+  activeScreen.keyPressed(key, keyCode);
+}
+void keyReleased() {
+  activeScreen.keyReleased(key, keyCode);
+}
+void mouseMoved() {
+  activeScreen.mouseMoved(mouseX, mouseY);
+}
+void mousePressed() {
+  SoundManager.clicked(mouseX, mouseY);
+  activeScreen.mousePressed(mouseX, mouseY, mouseButton);
+}
+void mouseDragged() {
+  activeScreen.mouseDragged(mouseX, mouseY, mouseButton);
+}
+void mouseReleased() {
+  activeScreen.mouseReleased(mouseX, mouseY, mouseButton);
+}
+void mouseClicked() {
+  activeScreen.mouseClicked(mouseX, mouseY, mouseButton);
+}
 
 /**
  * Mute the game
  */
-void mute() { SoundManager.mute(true); }
+void mute() {
+  SoundManager.mute(true);
+}
 
 /**
  * Unmute the game
  */
-void unmute() { SoundManager.mute(false); }
+void unmute() {
+  SoundManager.mute(false);
+}
 
 /**
  * Screens are added to the game through this function.
@@ -1434,7 +1557,9 @@ void addScreen(String name, Screen screen) {
   if (activeScreen == null) {
     activeScreen = screen;
     loop();
-  } else { SoundManager.stop(activeScreen); }
+  } else {
+    SoundManager.stop(activeScreen);
+  }
 }
 
 /**
@@ -1491,11 +1616,14 @@ void clearScreens() {
 abstract class Interactor extends Actor {
 
   // simple constructor
-  Interactor(String name) { super(name); }
+  Interactor(String name) {
+    super(name);
+  }
 
   // full constructor
   Interactor(String name, float dampening_x, float dampening_y) {
-    super(name, dampening_x, dampening_y); }
+    super(name, dampening_x, dampening_y);
+  }
 
   /**
    * Can this object be drawn in this viewbox?
@@ -1505,15 +1633,19 @@ abstract class Interactor extends Actor {
   }
 
   // Interactors don't do anything with pickups by default
-  void pickedUp(Pickup pickup) {}
-  
+  void pickedUp(Pickup pickup) {
+  }
+
   // Interactors are not playable
-  final void handleInput() {}
+  final void handleInput() {
+  }
 }
 /**
  * JavaScript interface, to enable console.log
  */
-interface JSConsole { void log(String msg); }
+interface JSConsole {
+  void log(String msg);
+}
 
 /**
  * Abstract JavaScript class, containing
@@ -1561,7 +1693,7 @@ abstract class Level extends Screen {
    * Levels have dimensions!
    */
   Level(float _width, float _height) {
-    super(_width,_height);
+    super(_width, _height);
     layers = new ArrayList<LevelLayer>();
     layerids = new HashMap<String, Integer>();
     viewbox = new ViewBox(_width, _height);
@@ -1580,23 +1712,23 @@ abstract class Level extends Screen {
   }
 
   void addLevelLayer(String name, LevelLayer layer) {
-    layerids.put(name,layers.size());
+    layerids.put(name, layers.size());
     layers.add(layer);
   }
 
   LevelLayer getLevelLayer(String name) {
     return layers.get(layerids.get(name));
   }
-  
+
   void cleanUp() {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.cleanUp();
     }
   }
-  
+
   // FIXME: THIS IS A TEST FUNCTION. KEEP? REJECT?
   void updatePlayer(Player oldPlayer, Player newPlayer) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.updatePlayer(oldPlayer, newPlayer);
     }
   }
@@ -1604,29 +1736,35 @@ abstract class Level extends Screen {
   /**
    * Change the behaviour when the level finishes
    */
-  void finish() { setSwappable(); finished = true; }
+  void finish() {
+    setSwappable();
+    finished = true;
+  }
 
   /**
    * What to do on a premature level finish (for instance, a reset-warranting death)
    */
-  void end() { finish(); }
+  void end() {
+    finish();
+  }
 
   /**
    * draw the level, as seen from the viewbox
    */
   void draw() {
     translate(-viewbox.x, -viewbox.y);
-    
-    for(LevelLayer l: layers) {
+
+    for (LevelLayer l : layers) {
       l.draw();
-      
     }
   }
-  
+
   // used for statistics
   int getActorCount() {
     int count = 0;
-    for(LevelLayer l: layers) { count += l.getActorCount(); }
+    for (LevelLayer l : layers) {
+      count += l.getActorCount();
+    }
     return count;
   }
 
@@ -1634,57 +1772,88 @@ abstract class Level extends Screen {
    * passthrough events
    */
   void keyPressed(char key, int keyCode) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.keyPressed(key, keyCode);
     }
   }
 
   void keyReleased(char key, int keyCode) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.keyReleased(key, keyCode);
     }
   }
 
   void mouseMoved(int mx, int my) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.mouseMoved(mx, my);
     }
   }
 
   void mousePressed(int mx, int my, int button) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.mousePressed(mx, my, button);
     }
   }
 
   void mouseDragged(int mx, int my, int button) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.mouseDragged(mx, my, button);
     }
   }
 
   void mouseReleased(int mx, int my, int button) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.mouseReleased(mx, my, button);
     }
   }
 
   void mouseClicked(int mx, int my, int button) {
-    for(LevelLayer l: layers) {
+    for (LevelLayer l : layers) {
       l.mouseClicked(mx, my, button);
     }
   }
-  
-  // layer component show/hide methods
-  void showBackground(boolean b)  { for(LevelLayer l: layers) { l.showBackground = b; }}
-  void showBoundaries(boolean b)  { for(LevelLayer l: layers) { l.showBoundaries = b; }}
-  void showPickups(boolean b)     { for(LevelLayer l: layers) { l.showPickups = b; }}
-  void showDecals(boolean b)      { for(LevelLayer l: layers) { l.showDecals = b; }}
-  void showInteractors(boolean b) { for(LevelLayer l: layers) { l.showInteractors = b; }}
-  void showActors(boolean b)      { for(LevelLayer l: layers) { l.showActors = b; }}
-  void showForeground(boolean b)  { for(LevelLayer l: layers) { l.showForeground = b; }}
-  void showTriggers(boolean b)    { for(LevelLayer l: layers) { l.showTriggers = b; }}
 
+  // layer component show/hide methods
+  void showBackground(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showBackground = b;
+    }
+  }
+  void showBoundaries(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showBoundaries = b;
+    }
+  }
+  void showPickups(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showPickups = b;
+    }
+  }
+  void showDecals(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showDecals = b;
+    }
+  }
+  void showInteractors(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showInteractors = b;
+    }
+  }
+  void showActors(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showActors = b;
+    }
+  }
+  void showForeground(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showForeground = b;
+    }
+  }
+  void showTriggers(boolean b) {
+    for (LevelLayer l : layers) {
+      l.showTriggers = b;
+    }
+  }
 }
 /**
  * Level layers are intended to regulate both interaction
@@ -1705,14 +1874,14 @@ abstract class Level extends Screen {
 abstract class LevelLayer {
   // debug flags, very good for finding out what's going on.
   boolean debug = true,
-          showBackground = true,
-          showBoundaries = false,
-          showPickups = true,
-          showDecals = true,
-          showInteractors = true,
-          showActors = true,
-          showForeground = true,
-          showTriggers = false;
+    showBackground = true,
+    showBoundaries = false,
+    showPickups = true,
+    showDecals = true,
+    showInteractors = true,
+    showActors = true,
+    showForeground = true,
+    showTriggers = false;
 
   // The various layer components
   ArrayList<Boundary> boundaries;
@@ -1730,10 +1899,10 @@ abstract class LevelLayer {
   // background might be rendered smaller to seem farther
   // away, or larger, to create an exxagerated look.
   float xTranslate = 0,
-         yTranslate = 0,
-         xScale = 1,
-         yScale = 1;
-   boolean nonstandard = false;
+    yTranslate = 0,
+    xScale = 1,
+    yScale = 1;
+  boolean nonstandard = false;
 
   // Fallback color if a layer has no background color.
   // By default, this color is 100% transparent black.
@@ -1743,64 +1912,131 @@ abstract class LevelLayer {
   }
 
   // the list of "collision" regions
-  void addBoundary(Boundary boundary)    { boundaries.add(boundary);    }
-  void removeBoundary(Boundary boundary) { boundaries.remove(boundary); }
-  void clearBoundaries() { boundaries.clear(); }
+  void addBoundary(Boundary boundary) {
+    boundaries.add(boundary);
+  }
+  void removeBoundary(Boundary boundary) {
+    boundaries.remove(boundary);
+  }
+  void clearBoundaries() {
+    boundaries.clear();
+  }
 
   // The list of static, non-interacting sprites, building up the background
-  void addBackgroundSprite(Drawable fixed)    { fixed_background.add(fixed);    }
-  void removeBackgroundSprite(Drawable fixed) { fixed_background.remove(fixed); }
-  void clearBackground() { fixed_background.clear(); }
+  void addBackgroundSprite(Drawable fixed) {
+    fixed_background.add(fixed);
+  }
+  void removeBackgroundSprite(Drawable fixed) {
+    fixed_background.remove(fixed);
+  }
+  void clearBackground() {
+    fixed_background.clear();
+  }
 
   // The list of static, non-interacting sprites, building up the foreground
-  void addForegroundSprite(Drawable fixed)    { fixed_foreground.add(fixed);    }
-  void removeForegroundSprite(Drawable fixed) { fixed_foreground.remove(fixed); }
-  void clearForeground() { fixed_foreground.clear(); }
+  void addForegroundSprite(Drawable fixed) {
+    fixed_foreground.add(fixed);
+  }
+  void removeForegroundSprite(Drawable fixed) {
+    fixed_foreground.remove(fixed);
+  }
+  void clearForeground() {
+    fixed_foreground.clear();
+  }
 
   // The list of decals (pure graphic visuals)
-  void addDecal(Decal decal)    { decals.add(decal);    }
-  void removeDecal(Decal decal) { decals.remove(decal); }
-  void clearDecals() { decals.clear(); }
+  void addDecal(Decal decal) {
+    decals.add(decal);
+  }
+  void removeDecal(Decal decal) {
+    decals.remove(decal);
+  }
+  void clearDecals() {
+    decals.clear();
+  }
 
   // event triggers
-  void addTrigger(Trigger trigger)    { triggers.add(trigger);    }
-  void removeTrigger(Trigger trigger) { triggers.remove(trigger); }
-  void clearTriggers() { triggers.clear(); }
+  void addTrigger(Trigger trigger) {
+    triggers.add(trigger);
+  }
+  void removeTrigger(Trigger trigger) {
+    triggers.remove(trigger);
+  }
+  void clearTriggers() {
+    triggers.clear();
+  }
 
   // The list of sprites that may only interact with the player(s) (and boundaries)
-  void addForPlayerOnly(Pickup pickup) { pickups.add(pickup); bind(pickup); }
-  void removeForPlayerOnly(Pickup pickup) { pickups.remove(pickup); }
-  void clearPickups() { pickups.clear(); npcpickups.clear(); }
+  void addForPlayerOnly(Pickup pickup) {
+    pickups.add(pickup);
+    bind(pickup);
+  }
+  void removeForPlayerOnly(Pickup pickup) {
+    pickups.remove(pickup);
+  }
+  void clearPickups() {
+    pickups.clear();
+    npcpickups.clear();
+  }
 
   // The list of sprites that may only interact with non-players(s) (and boundaries)
-  void addForInteractorsOnly(Pickup pickup) { npcpickups.add(pickup); bind(pickup); }
-  void removeForInteractorsOnly(Pickup pickup) { npcpickups.remove(pickup); }
+  void addForInteractorsOnly(Pickup pickup) {
+    npcpickups.add(pickup);
+    bind(pickup);
+  }
+  void removeForInteractorsOnly(Pickup pickup) {
+    npcpickups.remove(pickup);
+  }
 
   // The list of fully interacting non-player sprites
-  void addInteractor(Interactor interactor) { interactors.add(interactor); bind(interactor); }
-  void removeInteractor(Interactor interactor) { interactors.remove(interactor); }
-  void clearInteractors() { interactors.clear(); bounded_interactors.clear(); }
+  void addInteractor(Interactor interactor) {
+    interactors.add(interactor);
+    bind(interactor);
+  }
+  void removeInteractor(Interactor interactor) {
+    interactors.remove(interactor);
+  }
+  void clearInteractors() {
+    interactors.clear();
+    bounded_interactors.clear();
+  }
 
   // The list of fully interacting non-player sprites that have associated boundaries
-  void addBoundedInteractor(BoundedInteractor bounded_interactor) { bounded_interactors.add(bounded_interactor); bind(bounded_interactor); }
-  void removeBoundedInteractor(BoundedInteractor bounded_interactor) { bounded_interactors.remove(bounded_interactor); }
+  void addBoundedInteractor(BoundedInteractor bounded_interactor) {
+    bounded_interactors.add(bounded_interactor);
+    bind(bounded_interactor);
+  }
+  void removeBoundedInteractor(BoundedInteractor bounded_interactor) {
+    bounded_interactors.remove(bounded_interactor);
+  }
 
   // The list of player sprites
-  void addPlayer(Player player) { players.add(player); bind(player); }
-  void removePlayer(Player player) { players.remove(player); }
-  void clearPlayers() { players.clear(); }
+  void addPlayer(Player player) {
+    players.add(player);
+    bind(player);
+  }
+  void removePlayer(Player player) {
+    players.remove(player);
+  }
+  void clearPlayers() {
+    players.clear();
+  }
 
   void updatePlayer(Player oldPlayer, Player newPlayer) {
     int pos = players.indexOf(oldPlayer);
     if (pos > -1) {
       players.set(pos, newPlayer);
       newPlayer.boundaries.clear();
-      bind(newPlayer); }}
+      bind(newPlayer);
+    }
+  }
 
 
   // private actor binding
-  void bind(Actor actor) { actor.setLevelLayer(this); }
-  
+  void bind(Actor actor) {
+    actor.setLevelLayer(this);
+  }
+
   // clean up all transient things
   void cleanUp() {
     cleanUpActors(interactors);
@@ -1808,16 +2044,16 @@ abstract class LevelLayer {
     cleanUpActors(pickups);
     cleanUpActors(npcpickups);
   }
-  
+
   // cleanup an array list
   void cleanUpActors(ArrayList<? extends Actor> list) {
-    for(int a = list.size()-1; a>=0; a--) {
-      if(!list.get(a).isPersistent()) {
+    for (int a = list.size()-1; a>=0; a--) {
+      if (!list.get(a).isPersistent()) {
         list.remove(a);
       }
     }
   }
-  
+
   // clear everything except the player
   void clearExceptPlayer() {
     clearBoundaries();
@@ -1826,7 +2062,7 @@ abstract class LevelLayer {
     clearDecals();
     clearTriggers();
     clearPickups();
-    clearInteractors();    
+    clearInteractors();
   }
 
   // clear everything
@@ -1838,16 +2074,16 @@ abstract class LevelLayer {
   // =============================== //
   //   MAIN CLASS CODE STARTS HERE   //
   // =============================== //
-  
+
   // level layer size
   float width=0, height=0;
-  
+
   // the owning level for this layer
   Level parent;
-  
+
   // level viewbox
   ViewBox viewbox;
-  
+
   /**
    * fallthrough constructor
    */
@@ -1863,7 +2099,7 @@ abstract class LevelLayer {
     this.viewbox = p.viewbox;
     this.width = w;
     this.height = h;
-    
+
     boundaries = new ArrayList<Boundary>();
     fixed_background = new ArrayList<Drawable>();
     fixed_foreground = new ArrayList<Drawable>();
@@ -1880,16 +2116,21 @@ abstract class LevelLayer {
    * More specific constructor with offset/scale values indicated
    */
   LevelLayer(Level p, float w, float h, float ox, float oy, float sx, float sy) {
-    this(p,w,h);
+    this(p, w, h);
     xTranslate = ox;
     yTranslate = oy;
     xScale = sx;
     yScale = sy;
-    if(sx!=1) { width /= sx; width -= screenWidth; }
-    if(sy!=1) { height /= sy; }
+    if (sx!=1) {
+      width /= sx;
+      width -= screenWidth;
+    }
+    if (sy!=1) {
+      height /= sy;
+    }
     nonstandard = (xScale!=1 || yScale!=1 || xTranslate!=0 || yTranslate!=0);
   }
-  
+
   /**
    * Get the level this layer exists in
    */
@@ -1908,16 +2149,16 @@ abstract class LevelLayer {
    */
   float[] mapCoordinate(float x, float y) {
     float vx = (x + xTranslate)*xScale,
-          vy = (y + yTranslate)*yScale;
+      vy = (y + yTranslate)*yScale;
     return new float[]{vx, vy};
   }
-  
+
   /**
    * map a screen coordinate to its layer coordinate equivalent.
    */
   float[] mapCoordinateFromScreen(float x, float y) {
-    float mx = map(x/xScale,  0,viewbox.w,  viewbox.x,viewbox.x + viewbox.w);
-    float my = map(y/yScale,  0,viewbox.h,  viewbox.y,viewbox.y + viewbox.h);    
+    float mx = map(x/xScale, 0, viewbox.w, viewbox.x, viewbox.x + viewbox.w);
+    float my = map(y/yScale, 0, viewbox.h, viewbox.y, viewbox.y + viewbox.h);
     return new float[]{mx, my};
   }
 
@@ -1942,8 +2183,8 @@ abstract class LevelLayer {
     mapped = mapCoordinateFromScreen(mouseX, mouseY);
     float mx = mapped[0], my = mapped[1];
     float dx = mx-ax, dy = my-ay,
-          len = sqrt(dx*dx + dy*dy);
-    return new float[] {dx,dy,len};
+      len = sqrt(dx*dx + dy*dy);
+    return new float[] {dx, dy, len};
   }
 
   /**
@@ -1952,27 +2193,31 @@ abstract class LevelLayer {
   void draw() {
     // get the level viewbox and tranform its
     // reference coordinate values.
-    float x,y,w,h;
-    float[] mapped = mapCoordinate(viewbox.x,viewbox.y);
+    float x, y, w, h;
+    float[] mapped = mapCoordinate(viewbox.x, viewbox.y);
     x = mapped[0];
     y = mapped[1];
     w = viewbox.w / xScale;
     h = viewbox.h / yScale;
-    
+
     // save applied transforms so far
     pushMatrix();
     // transform the layer coordinates
     translate(viewbox.x-x, viewbox.y-y);
     scale(xScale, yScale);
     // draw all layer components
-    if (showBackground) { handleBackground(x,y,w,h); } else { debugfunctions_drawBackground((int)width, (int)height); }
-    if (showBoundaries)   handleBoundaries(x,y,w,h);
-    if (showPickups)      handlePickups(x,y,w,h);
-    if (showInteractors)  handleNPCs(x,y,w,h);
-    if (showActors)       handlePlayers(x,y,w,h);
-    if (showDecals)       handleDecals(x,y,w,h);
-    if (showForeground)   handleForeground(x,y,w,h);
-    if (showTriggers)     handleTriggers(x,y,w,h);
+    if (showBackground) {
+      handleBackground(x, y, w, h);
+    } else {
+      debugfunctions_drawBackground((int)width, (int)height);
+    }
+    if (showBoundaries)   handleBoundaries(x, y, w, h);
+    if (showPickups)      handlePickups(x, y, w, h);
+    if (showInteractors)  handleNPCs(x, y, w, h);
+    if (showActors)       handlePlayers(x, y, w, h);
+    if (showDecals)       handleDecals(x, y, w, h);
+    if (showForeground)   handleForeground(x, y, w, h);
+    if (showTriggers)     handleTriggers(x, y, w, h);
     // restore saved transforms
     popMatrix();
   }
@@ -1980,13 +2225,13 @@ abstract class LevelLayer {
   /**
    * Background color/sprites
    */
-  void handleBackground(float x, float y, float w, float h) { 
+  void handleBackground(float x, float y, float w, float h) {
     if (backgroundColor != -1) {
       background(backgroundColor);
     }
 
-    for(Drawable s: fixed_background) {
-      s.draw(x,y,w,h);
+    for (Drawable s: fixed_background) {
+      s.draw(x, y, w, h);
     }
   }
 
@@ -1994,15 +2239,15 @@ abstract class LevelLayer {
    * Boundaries should normally not be drawn, but
    * a debug flag can make them get drawn anyway.
    */
-  void handleBoundaries(float x, float y, float w, float h) { 
+  void handleBoundaries(float x, float y, float w, float h) {
     // regular boundaries
-    for(Boundary b: boundaries) {
-      b.draw(x,y,w,h);
+    for (Boundary b : boundaries) {
+      b.draw(x, y, w, h);
     }
     // bounded interactor boundaries
-    for(BoundedInteractor b: bounded_interactors) {
-      if(b.bounding) {
-        b.drawBoundaries(x,y,w,h);
+    for (BoundedInteractor b : bounded_interactors) {
+      if (b.bounding) {
+        b.drawBoundaries(x, y, w, h);
       }
     }
   }
@@ -2010,61 +2255,77 @@ abstract class LevelLayer {
   /**
    * Handle both player and NPC Pickups.
    */
-  void handlePickups(float x, float y, float w, float h) { 
+  void handlePickups(float x, float y, float w, float h) {
     // player pickups
-    for(int i = pickups.size()-1; i>=0; i--) {
+    for (int i = pickups.size()-1; i>=0; i--) {
       Pickup p = pickups.get(i);
-      if(p.remove) {
+      if (p.remove) {
         pickups.remove(i);
-        continue; }
+        continue;
+      }
 
       // boundary interference?
-      if(p.interacting && p.inMotion && !p.onlyplayerinteraction) {
-        for(Boundary b: boundaries) {
-          CollisionDetection.interact(b,p); }
-        for(BoundedInteractor o: bounded_interactors) {
-          if(o.bounding) {
-            for(Boundary b: o.boundaries) {
-                CollisionDetection.interact(b,p); }}}}
+      if (p.interacting && p.inMotion && !p.onlyplayerinteraction) {
+        for (Boundary b : boundaries) {
+          CollisionDetection.interact(b, p);
+        }
+        for (BoundedInteractor o : bounded_interactors) {
+          if (o.bounding) {
+            for (Boundary b : o.boundaries) {
+              CollisionDetection.interact(b, p);
+            }
+          }
+        }
+      }
 
       // player interaction?
-      for(Player a: players) {
-        if(!a.interacting) continue;
+      for (Player a : players) {
+        if (!a.interacting) continue;
         float[] overlap = a.overlap(p);
-        if(overlap!=null) {
+        if (overlap!=null) {
           p.overlapOccurredWith(a);
-          break; }}
+          break;
+        }
+      }
 
       // draw pickup
-      p.draw(x,y,w,h);
+      p.draw(x, y, w, h);
     }
 
     // ---- npc pickups
-    for(int i = npcpickups.size()-1; i>=0; i--) {
+    for (int i = npcpickups.size()-1; i>=0; i--) {
       Pickup p = npcpickups.get(i);
-      if(p.remove) {
+      if (p.remove) {
         npcpickups.remove(i);
-        continue; }
+        continue;
+      }
 
       // boundary interference?
-      if(p.interacting && p.inMotion && !p.onlyplayerinteraction) {
-        for(Boundary b: boundaries) {
-          CollisionDetection.interact(b,p); }
-        for(BoundedInteractor o: bounded_interactors) {
-          if(o.bounding) {
-            for(Boundary b: o.boundaries) {
-                CollisionDetection.interact(b,p); }}}}
+      if (p.interacting && p.inMotion && !p.onlyplayerinteraction) {
+        for (Boundary b : boundaries) {
+          CollisionDetection.interact(b, p);
+        }
+        for (BoundedInteractor o : bounded_interactors) {
+          if (o.bounding) {
+            for (Boundary b : o.boundaries) {
+              CollisionDetection.interact(b, p);
+            }
+          }
+        }
+      }
 
       // npc interaction?
-      for(Interactor a: interactors) {
-        if(!a.interacting) continue;
+      for (Interactor a : interactors) {
+        if (!a.interacting) continue;
         float[] overlap = a.overlap(p);
-        if(overlap!=null) {
+        if (overlap!=null) {
           p.overlapOccurredWith(a);
-          break; }}
+          break;
+        }
+      }
 
       // draw pickup
-      p.draw(x,y,w,h);
+      p.draw(x, y, w, h);
     }
   }
 
@@ -2075,30 +2336,36 @@ abstract class LevelLayer {
     handleNPCs(x, y, w, h, interactors);
     handleNPCs(x, y, w, h, bounded_interactors);
   }
-  
+
   /**
    * helper function to prevent code duplication
    */
   void handleNPCs(float x, float y, float w, float h, ArrayList<? extends Interactor> interactors) {
-    for(int i = 0; i<interactors.size(); i++) {
+    for (int i = 0; i<interactors.size(); i++) {
       Interactor a = interactors.get(i);
-      if(a.remove) {
+      if (a.remove) {
         interactors.remove(i);
-        continue; }
+        continue;
+      }
 
       // boundary interference?
-      if(a.interacting && a.inMotion && !a.onlyplayerinteraction) {
-        for(Boundary b: boundaries) {
-            CollisionDetection.interact(b,a); }
+      if (a.interacting && a.inMotion && !a.onlyplayerinteraction) {
+        for (Boundary b: boundaries) {
+          CollisionDetection.interact(b, a);
+        }
         // boundary interference from bounded interactors?
-        for(BoundedInteractor o: bounded_interactors) {
-          if(o == a) continue;
-          if(o.bounding) {
-            for(Boundary b: o.boundaries) {
-                CollisionDetection.interact(b,a); }}}}
+        for (BoundedInteractor o : bounded_interactors) {
+          if (o == a) continue;
+          if (o.bounding) {
+            for (Boundary b : o.boundaries) {
+              CollisionDetection.interact(b, a);
+            }
+          }
+        }
+      }
 
       // draw interactor
-      a.draw(x,y,w,h);
+      a.draw(x, y, w, h);
     }
   }
 
@@ -2106,69 +2373,78 @@ abstract class LevelLayer {
    * Handle player characters
    */
   void handlePlayers(float x, float y, float w, float h) {
-    for(int i=players.size()-1; i>=0; i--) {
+    for (int i=players.size()-1; i>=0; i--) {
       Player a = players.get(i);
 
-      if(a.remove) {
+      if (a.remove) {
         players.remove(i);
-        continue; }
+        continue;
+      }
 
-      if(a.interacting) {
+      if (a.interacting) {
 
         // boundary interference?
-        if(a.inMotion) {
-          for(Boundary b: boundaries) {
-            CollisionDetection.interact(b,a); }
+        if (a.inMotion) {
+          for (Boundary b : boundaries) {
+            CollisionDetection.interact(b, a);
+          }
 
           // boundary interference from bounded interactors?
-          for(BoundedInteractor o: bounded_interactors) {
-            if(o.bounding) {
-              for(Boundary b: o.boundaries) {
-                CollisionDetection.interact(b,a); }}}}
+          for (BoundedInteractor o : bounded_interactors) {
+            if (o.bounding) {
+              for (Boundary b : o.boundaries) {
+                CollisionDetection.interact(b, a);
+              }
+            }
+          }
+        }
 
         // collisions with other sprites?
-        if(!a.isDisabled()) {
-          handleActorCollision(x,y,w,h,a,interactors);
-          handleActorCollision(x,y,w,h,a,bounded_interactors);
+        if (!a.isDisabled()) {
+          handleActorCollision(x, y, w, h, a, interactors);
+          handleActorCollision(x, y, w, h, a, bounded_interactors);
         }
 
         // has the player tripped any triggers?
-        for(int j = triggers.size()-1; j>=0; j--) {
+        for (int j = triggers.size()-1; j>=0; j--) {
           Trigger t = triggers.get(j);
-          if(t.remove) { triggers.remove(t); continue; }
-          float[] overlap = t.overlap(a);
-          if(overlap==null && t.disabled) {
-            t.enable(); 
+          if (t.remove) {
+            triggers.remove(t);
+            continue;
           }
-          else if(overlap!=null && !t.disabled) {
-            t.run(this, a, overlap); 
+          float[] overlap = t.overlap(a);
+          if (overlap==null && t.disabled) {
+            t.enable();
+          } else if (overlap!=null && !t.disabled) {
+            t.run(this, a, overlap);
           }
         }
       }
 
       // draw actor
-      a.draw(x,y,w,h);
+      a.draw(x, y, w, h);
     }
   }
-  
+
   /**
    * helper function to prevent code duplication
    */
   void handleActorCollision(float x, float y, float w, float h, Actor a, ArrayList<? extends Interactor> interactors) {
-    for(int i = 0; i<interactors.size(); i++) {
+    for (int i = 0; i<interactors.size(); i++) {
       Actor o = interactors.get(i);
-      if(!o.interacting) continue;
+      if (!o.interacting) continue;
       float[] overlap = a.overlap(o);
-      if(overlap!=null) {
+      if (overlap!=null) {
         a.overlapOccurredWith(o, overlap);
         int len = overlap.length;
         float[] inverse = new float[len];
-        arrayCopy(overlap,0,inverse,0,len);
-        for(int pos=0; pos<len; pos++) { inverse[pos] = -inverse[pos]; }
-        o.overlapOccurredWith(a, inverse); 
-      }
-      else if(o instanceof Tracker) {
-        ((Tracker)o).track(a, x,y,w,h);
+        arrayCopy(overlap, 0, inverse, 0, len);
+        for (int pos=0; pos<len; pos++) {
+          inverse[pos] = -inverse[pos];
+        }
+        o.overlapOccurredWith(a, inverse);
+      } else if (o instanceof Tracker) {
+        ((Tracker)o).track(a, x, y, w, h);
       }
     }
   }
@@ -2177,10 +2453,13 @@ abstract class LevelLayer {
    * Draw all decals.
    */
   void handleDecals(float x, float y, float w, float h) {
-    for(int i=decals.size()-1; i>=0; i--) {
+    for (int i=decals.size()-1; i>=0; i--) {
       Decal d = decals.get(i);
-      if(d.remove) { decals.remove(i); continue; }
-      d.draw(x,y,w,h);
+      if (d.remove) {
+        decals.remove(i);
+        continue;
+      }
+      d.draw(x, y, w, h);
     }
   }
 
@@ -2188,8 +2467,8 @@ abstract class LevelLayer {
    * Draw all foreground sprites
    */
   void handleForeground(float x, float y, float w, float h) {
-    for(Drawable s: fixed_foreground) {
-      s.draw(x,y,w,h);
+    for (Drawable s: fixed_foreground) {
+      s.draw(x, y, w, h);
     }
   }
 
@@ -2198,8 +2477,8 @@ abstract class LevelLayer {
    * a debug flag can make them get drawn anyway.
    */
   void handleTriggers(float x, float y, float w, float h) {
-    for(Drawable t: triggers) {
-      t.draw(x,y,w,h);
+    for (Drawable t : triggers) {
+      t.draw(x, y, w, h);
     }
   }
 
@@ -2208,32 +2487,46 @@ abstract class LevelLayer {
    * passthrough events
    */
   void keyPressed(char key, int keyCode) {
-    for(Player a: players) {
-      a.keyPressed(key,keyCode); }}
+    for (Player a : players) {
+      a.keyPressed(key, keyCode);
+    }
+  }
 
   void keyReleased(char key, int keyCode) {
-    for(Player a: players) {
-      a.keyReleased(key,keyCode); }}
+    for (Player a : players) {
+      a.keyReleased(key, keyCode);
+    }
+  }
 
   void mouseMoved(int mx, int my) {
-    for(Player a: players) {
-      a.mouseMoved(mx,my); }}
+    for (Player a : players) {
+      a.mouseMoved(mx, my);
+    }
+  }
 
   void mousePressed(int mx, int my, int button) {
-    for(Player a: players) {
-      a.mousePressed(mx,my,button); }}
+    for (Player a : players) {
+      a.mousePressed(mx, my, button);
+    }
+  }
 
   void mouseDragged(int mx, int my, int button) {
-    for(Player a: players) {
-      a.mouseDragged(mx,my,button); }}
+    for (Player a : players) {
+      a.mouseDragged(mx, my, button);
+    }
+  }
 
   void mouseReleased(int mx, int my, int button) {
-    for(Player a: players) {
-      a.mouseReleased(mx,my,button); }}
+    for (Player a : players) {
+      a.mouseReleased(mx, my, button);
+    }
+  }
 
   void mouseClicked(int mx, int my, int button) {
-    for(Player a: players) {
-      a.mouseClicked(mx,my,button); }}
+    for (Player a : players) {
+      a.mouseClicked(mx, my, button);
+    }
+  }
 }
 /**
  * Pickups!
@@ -2257,9 +2550,9 @@ class Pickup extends Actor {
     rows = r;
     columns = c;
     setupStates();
-    setPosition(x,y);
+    setPosition(x, y);
     persistent = _persistent;
-    alignSprite(CENTER,CENTER);
+    alignSprite(CENTER, CENTER);
   }
 
   /**
@@ -2270,7 +2563,7 @@ class Pickup extends Actor {
     pickup.sprite.setAnimationSpeed(0.25);
     addState(pickup);
   }
-  
+
   // wrapper
   void alignSprite(int halign, int valign) {
     active.sprite.align(halign, valign);
@@ -2290,21 +2583,27 @@ class Pickup extends Actor {
    */
   boolean drawableFor(float vx, float vy, float vw, float vh) {
     boolean drawable = (vx-vw <= x && x <= vx+2*vw && vy-vh <= y && y <=vy+2*vh);
-    if(!persistent && !drawable) { removeActor(); }
+    if (!persistent && !drawable) {
+      removeActor();
+    }
     return drawable;
   }
 
   // unused
-  final void handleInput() {}
+  final void handleInput() {
+  }
 
   // unused
-  final void handleStateFinished(State which) {}
+  final void handleStateFinished(State which) {
+  }
 
   // unused
-  final void pickedUp(Pickup pickup) {}
-  
+  final void pickedUp(Pickup pickup) {
+  }
+
   // unused, but we can overwrite it
-  void pickedUp(Actor by) {}
+  void pickedUp(Actor by) {
+  }
 }
 
 /**
@@ -2313,11 +2612,14 @@ class Pickup extends Actor {
 abstract class Player extends Actor {
 
   // simple constructor
-  Player(String name) { super(name); }
+  Player(String name) {
+    super(name);
+  }
 
   // full constructor
   Player(String name, float dampening_x, float dampening_y) {
-    super(name, dampening_x, dampening_y); }
+    super(name, dampening_x, dampening_y);
+  }
 }
 /**
  * This is a helper class for Positionables,
@@ -2331,11 +2633,13 @@ class Position {
    * about the current state of this Positionable.
    */
   boolean monitoredByJavaScript = false;
-  void setMonitoredByJavaScript(boolean monitored) { monitoredByJavaScript = monitored; }
-  
-// ==============
-//   variables
-// ==============
+  void setMonitoredByJavaScript(boolean monitored) {
+    monitoredByJavaScript = monitored;
+  }
+
+  // ==============
+  //   variables
+  // ==============
 
   // dimensions and positioning
   float x=0, y=0, width=0, height=0;
@@ -2365,16 +2669,16 @@ class Position {
   // which direction is this positionable facing,
   // based on its movement in the last frame?
   // -1 means "not set", 0-2*PI indicates the direction
-  // in radians (0 is ->, values run clockwise) 
+  // in radians (0 is ->, values run clockwise)
   float direction = -1;
 
   // administrative
   boolean animated = true;  // does this object move?
   boolean visible = true;   // do we draw this object?
 
-// ========================
-//  quasi-copy-constructor
-// ========================
+  // ========================
+  //  quasi-copy-constructor
+  // ========================
 
   void copyFrom(Position other) {
     x = other.x;
@@ -2402,18 +2706,18 @@ class Position {
     visible  = other.visible;
   }
 
-// ==============
-//    methods
-// ==============
+  // ==============
+  //    methods
+  // ==============
 
   /**
    * Get this positionable's bounding box
    */
   float[] getBoundingBox() {
-    return new float[]{x+ox-width/2, y-oy-height/2,  // top-left
-                       x+ox+width/2, y-oy-height/2,  // top-right
-                       x+ox+width/2, y-oy+height/2,  // bottom-right
-                       x+ox-width/2, y-oy+height/2}; // bottom-left
+    return new float[]{x+ox-width/2, y-oy-height/2, // top-left
+      x+ox+width/2, y-oy-height/2, // top-right
+      x+ox+width/2, y-oy+height/2, // bottom-right
+      x+ox-width/2, y-oy+height/2}; // bottom-left
   }
 
   /**
@@ -2424,8 +2728,8 @@ class Position {
     float w=width, h=height, ow=other.width, oh=other.height;
     float[] bounds = getBoundingBox();
     float[] obounds = other.getBoundingBox();
-    if(bounds==null || obounds==null) return null;
-    
+    if (bounds==null || obounds==null) return null;
+
     float xmid1 = (bounds[0] + bounds[2])/2;
     float ymid1 = (bounds[1] + bounds[5])/2;
     float xmid2 = (obounds[0] + obounds[2])/2;
@@ -2438,15 +2742,17 @@ class Position {
 
     // no overlap if the midpoint distance is greater
     // than the dimension half-distances put together.
-    if(abs(dx) > dw || abs(dy) > dh) {
+    if (abs(dx) > dw || abs(dy) > dh) {
       return null;
     }
 
     // overlap
-    float angle = atan2(dy,dx);
-    if(angle<0) { angle += 2*PI; }
+    float angle = atan2(dy, dx);
+    if (angle<0) {
+      angle += 2*PI;
+    }
     float safedx = dw-dx,
-          safedy = dh-dy;
+      safedy = dh-dy;
     return new float[]{dx, dy, angle, safedx, safedy};
   }
 
@@ -2462,10 +2768,16 @@ class Position {
     // on top of canvas grid coordinates. Hence
     // all the (int) casting in translations.
     translate((int)x, (int)y);
-    if (r != 0) { rotate(r); }
-    if(hflip) { scale(-1,1); }
-    if(vflip) { scale(1,-1); }
-    scale(sx,sy);
+    if (r != 0) {
+      rotate(r);
+    }
+    if (hflip) {
+      scale(-1, 1);
+    }
+    if (vflip) {
+      scale(1, -1);
+    }
+    scale(sx, sy);
     translate((int)ox, (int)oy);
   }
 
@@ -2474,11 +2786,11 @@ class Position {
    */
   String toString() {
     return "position: "+x+"/"+y+
-           ", impulse: "+ix+"/"+iy+
-           " (impulse factor: "+ixF+"/"+iyF+")" +
-           ", forces: "+fx+"/"+fy+
-           " (force factor: "+ixA+"/"+iyA+")"+
-           ", offset: "+ox+"/"+oy;
+      ", impulse: "+ix+"/"+iy+
+      " (impulse factor: "+ixF+"/"+iyF+")" +
+      ", forces: "+fx+"/"+fy+
+      " (force factor: "+ixA+"/"+iyA+")"+
+      ", offset: "+ox+"/"+oy;
   }
 }
 /**
@@ -2487,8 +2799,10 @@ class Position {
 abstract class Positionable extends Position implements Drawable {
   // HELPER FUNCTION FOR JAVASCRIPT
   void jsupdate() {
-    if(monitoredByJavaScript && javascript != null) {
-      javascript.updatedPositionable(this); }}
+    if (monitoredByJavaScript && javascript != null) {
+      javascript.updatedPositionable(this);
+    }
+  }
 
 
   /**
@@ -2501,7 +2815,7 @@ abstract class Positionable extends Position implements Drawable {
    * Boundaries this positionable is attached to.
    */
   ArrayList<Boundary> boundaries;
-  
+
   /**
    * Decals that are drawn along with this positionable,
    * but do not contribute to any overlap or collision
@@ -2554,7 +2868,7 @@ abstract class Positionable extends Position implements Drawable {
   void attachTo(Boundary b) {
     boundaries.add(b);
   }
-  
+
   /**
    * Check whether this positionable is
    * attached to a specific boundary.
@@ -2607,13 +2921,13 @@ abstract class Positionable extends Position implements Drawable {
    */
   void moveBy(float _x, float _y) {
     x += _x;
-    y += _y;   
+    y += _y;
     previous.x = x;
     previous.y = y;
     aFrameCount = 0;
     jsupdate();
   }
-  
+
   /**
    * check whether this Positionable is moving. If it's not,
    * it will not be boundary-collision-evalutated.
@@ -2651,16 +2965,18 @@ abstract class Positionable extends Position implements Drawable {
     jsupdate();
     verifyInMotion();
   }
-  
+
   /**
    * Update which direction this positionable is
    * "looking at".
    */
   void setViewDirection(float dx, float dy) {
-    if(dx!=0 || dy!=0) {
-      direction = atan2(dy,dx);
-      if(direction<0) {
-        direction+=2*PI; }}
+    if (dx!=0 || dy!=0) {
+      direction = atan2(dy, dx);
+      if (direction<0) {
+        direction+=2*PI;
+      }
+    }
   }
 
   /**
@@ -2752,8 +3068,12 @@ abstract class Positionable extends Position implements Drawable {
    * flip this object horizontally.
    */
   void setHorizontalFlip(boolean _hflip) {
-    if(hflip!=_hflip) { ox = -ox; }
-    for(Decal d: decals) { d.setHorizontalFlip(_hflip); }
+    if (hflip!=_hflip) {
+      ox = -ox;
+    }
+    for (Decal d : decals) {
+      d.setHorizontalFlip(_hflip);
+    }
     hflip = _hflip;
     jsupdate();
   }
@@ -2762,8 +3082,12 @@ abstract class Positionable extends Position implements Drawable {
    * flip this object vertically.
    */
   void setVerticalFlip(boolean _vflip) {
-    if(vflip!=_vflip) { oy = -oy; }
-    for(Decal d: decals) { d.setVerticalFlip(_vflip); }
+    if (vflip!=_vflip) {
+      oy = -oy;
+    }
+    for (Decal d : decals) {
+      d.setVerticalFlip(_vflip);
+    }
     vflip = _vflip;
     jsupdate();
   }
@@ -2787,22 +3111,30 @@ abstract class Positionable extends Position implements Drawable {
   /**
    * get the previous x coordinate.
    */
-  float getPrevX() { return previous.x + previous.ox; }
+  float getPrevX() {
+    return previous.x + previous.ox;
+  }
 
   /**
    * get the previous y coordinate.
    */
-  float getPrevY() { return previous.y + previous.oy; }
+  float getPrevY() {
+    return previous.y + previous.oy;
+  }
 
   /**
    * get the current x coordinate.
    */
-  float getX() { return x + ox; }
+  float getX() {
+    return x + ox;
+  }
 
   /**
    * get the current y coordinate.
    */
-  float getY() { return y + oy; }
+  float getY() {
+    return y + oy;
+  }
 
   /**
    * Set up the coordinate transformations
@@ -2811,26 +3143,30 @@ abstract class Positionable extends Position implements Drawable {
    */
   void draw(float vx, float vy, float vw, float vh) {
     // Draw, if visible
-    if (visible && drawableFor(vx,vy,vw,vh)) {
+    if (visible && drawableFor(vx, vy, vw, vh)) {
       pushMatrix();
       applyTransforms();
       drawObject();
-      for(Decal d: decals) { d.draw(); }
+      for (Decal d : decals) {
+        d.draw();
+      }
       popMatrix();
     }
 
     // Update position for next the frame,
     // based on impulse and force.
-    if(animated) { update(); }
+    if (animated) {
+      update();
+    }
   }
-  
+
   /**
    * must be implemented by subclasses,
    * to indicate whether this object is
    * visible in this viewbox.
    */
   abstract boolean drawableFor(float vx, float vy, float vw, float vh);
-  
+
   /**
    * Update all the position parameters.
    * If fixed is not null, it is the boundary
@@ -2842,7 +3178,7 @@ abstract class Positionable extends Position implements Drawable {
     previous.copyFrom(this);
 
     // work external forces into our current impulse
-    addImpulse(fx,fy);
+    addImpulse(fx, fy);
 
     // work in impulse coefficients (typically, drag)
     ix *= ixF;
@@ -2850,19 +3186,21 @@ abstract class Positionable extends Position implements Drawable {
 
     // not on a boundary: unrestricted motion,
     // so make sure the acceleration factor exists.
-    if(boundaries.size()==0) {  aFrameCount++; }
+    if (boundaries.size()==0) {
+      aFrameCount++;
+    }
 
     // we're attached to one or more boundaries, so we
     // are subject to (compound) impulse redirection.
     else {
       aFrameCount = 0;
       float[] redirected = new float[]{ix, iy};
-      for(int b=boundaries.size()-1; b>=0; b--) {
+      for (int b=boundaries.size()-1; b>=0; b--) {
         Boundary boundary = boundaries.get(b);
-        if(!boundary.disabled) {
+        if (!boundary.disabled) {
           redirected = boundary.redirectForce(this, redirected[0], redirected[1]);
         }
-        if(boundary.disabled || !boundary.supports(this)) {
+        if (boundary.disabled || !boundary.supports(this)) {
           detachFrom(boundary);
           continue;
         }
@@ -2872,8 +3210,12 @@ abstract class Positionable extends Position implements Drawable {
     }
 
     // Not unimportant: cutoff resolution.
-    if(abs(ix) < 0.01) { ix = 0; }
-    if(abs(iy) < 0.01) { iy = 0; }
+    if (abs(ix) < 0.01) {
+      ix = 0;
+    }
+    if (abs(iy) < 0.01) {
+      iy = 0;
+    }
 
     // update the physical position
     x += ix + (aFrameCount * ixA);
@@ -2892,11 +3234,11 @@ abstract class Positionable extends Position implements Drawable {
   // implemented by subclasses
   abstract void drawObject();
 
-  // mostly for debugging purposes 
+  // mostly for debugging purposes
   String toString() {
     return width+"/"+height + "\n" +
-            "current: " + super.toString() + "\n" +
-            "previous: " + previous.toString() + "\n";
+      "current: " + super.toString() + "\n" +
+      "previous: " + previous.toString() + "\n";
   }
 }
 /**
@@ -2918,19 +3260,19 @@ abstract class Screen {
     width = _width;
     height = _height;
   }
-  
+
   /**
    * allow swapping for this screen
    */
   void setSwappable() {
-    swappable = true; 
+    swappable = true;
   }
- 
+
   /**
    * draw the screen
-   */ 
+   */
   abstract void draw();
-  
+
   /**
    * perform any cleanup when this screen is swapped out
    */
@@ -2969,18 +3311,22 @@ abstract class ShapePrimitive {
 
   // set the scale values for start and end points
   void setScales(float _sx1, float _sy1, float _sx2, float _sy2) {
-    sx1=_sx1; sy1=_sy1; sx2=_sx2; sy2=_sy2;
+    sx1=_sx1;
+    sy1=_sy1;
+    sx2=_sx2;
+    sy2=_sy2;
   }
 
   // set the rotation at start and end points
   void setRotations(float _r1, float _r2) {
-    r1=_r1; r2=_r2;
+    r1=_r1;
+    r2=_r2;
   }
 
   // generate a string representation of this shape.
   String toString() {
     return type+" "+x1+","+y1+","+cx1+","+cy1+","+cx2+","+cy2+","+x2+","+y2+
-           " - "+sx1+","+sy1+","+sx2+","+sy2+","+r1+","+r2;
+      " - "+sx1+","+sy1+","+sx2+","+sy2+","+r1+","+r2;
   }
 }
 
@@ -2998,15 +3344,17 @@ class Point extends ShapePrimitive {
 
   Point(float x, float y) {
     type = "Point";
-    this.x=x; this.y=y;
-    this.x1=x; this.y1=y;
+    this.x=x;
+    this.y=y;
+    this.x1=x;
+    this.y1=y;
   }
 
   // If we know the next point, we can determine
   // the rotation for the sprite at this point.
   void setNext(float nx, float ny) {
     if (!cpoint) {
-      r1 = atan2(ny-y,nx-x);
+      r1 = atan2(ny-y, nx-x);
     }
   }
 
@@ -3014,9 +3362,11 @@ class Point extends ShapePrimitive {
   // into a curve point (even if it already was)
   void setControls(float cx, float cy) {
     cpoint = true;
-    this.cx=(cx-x); this.cy=(cy-y);
-    this.cx1=this.cx; this.cy1=this.cy;
-    r1 = PI + atan2(y-cy,x-cx);
+    this.cx=(cx-x);
+    this.cy=(cy-y);
+    this.cx1=this.cx;
+    this.cy1=this.cy;
+    r1 = PI + atan2(y-cy, x-cx);
   }
 
   // Set the rotation for the sprite at this point
@@ -3027,14 +3377,14 @@ class Point extends ShapePrimitive {
   void draw() {
     // if curve, show to-previous control point
     if (cpoint) {
-      line(x-cx,y-cy,x,y);
-      ellipse(x-cx,y-cy,3,3);
+      line(x-cx, y-cy, x, y);
+      ellipse(x-cx, y-cy, 3, 3);
     }
-    point(x,y);
+    point(x, y);
     // if curve, show to-next control point 2
     if (cpoint) {
-      line(x,y,x+cx,y+cy);
-      ellipse(x+cx,y+cy,3,3);
+      line(x, y, x+cx, y+cy);
+      ellipse(x+cx, y+cy, 3, 3);
     }
   }
 
@@ -3057,11 +3407,14 @@ class Line extends ShapePrimitive {
   // Vanilla constructor
   Line(float x1, float y1, float x2, float y2) {
     type = "Line";
-    this.x1=x1; this.y1=y1; this.x2=x2; this.y2=y2;
+    this.x1=x1;
+    this.y1=y1;
+    this.x2=x2;
+    this.y2=y2;
   }
   // Vanilla draw method
   void draw() {
-    line(x1,y1,x2,y2);
+    line(x1, y1, x2, y2);
   }
 }
 
@@ -3072,11 +3425,18 @@ class Curve extends ShapePrimitive {
   // Vanilla constructor
   Curve(float x1, float y1, float cx1, float cy1, float cx2, float cy2, float x2, float y2) {
     type = "Curve";
-    this.x1=x1; this.y1=y1; this.cx1=cx1; this.cy1=cy1; this.cx2=cx2; this.cy2=cy2; this.x2=x2; this.y2=y2;
+    this.x1=x1;
+    this.y1=y1;
+    this.cx1=cx1;
+    this.cy1=cy1;
+    this.cx2=cx2;
+    this.cy2=cy2;
+    this.x2=x2;
+    this.y2=y2;
   }
   // Vanilla draw method
   void draw() {
-    bezier(x1,y1,cx1,cy1,cx2,cy2,x2,y2);
+    bezier(x1, y1, cx1, cy1, cx2, cy2, x2, y2);
   }
 }
 /**
@@ -3099,13 +3459,13 @@ static class SoundManager {
   private static PApplet sketch;
   private static Minim minim;
 
-  private static HashMap<Object,AudioPlayer> owners;
-  private static HashMap<String,AudioPlayer> audioplayers;
+  private static HashMap<Object, AudioPlayer> owners;
+  private static HashMap<String, AudioPlayer> audioplayers;
 
   private static boolean muted = true, draw_controls = false;
   private static float draw_x, draw_y;
   private static PImage mute_overlay, unmute_overlay, volume_overlay;
-  
+
   public static void setDrawPosition(float x, float y) {
     draw_controls = true;
     draw_x = x - volume_overlay.width/2;
@@ -3115,13 +3475,13 @@ static class SoundManager {
   /**
    * Set up the sound manager
    */
-  static void init(PApplet _sketch) { 
+  static void init(PApplet _sketch) {
     sketch = _sketch;
-    owners = new HashMap<Object,AudioPlayer>();
+    owners = new HashMap<Object, AudioPlayer>();
     mute_overlay = sketch.loadImage("graphics/mute.gif");
     unmute_overlay = sketch.loadImage("graphics/unmute.gif");
     volume_overlay = (muted ? unmute_overlay : mute_overlay);
-    minim = new Minim(sketch); 
+    minim = new Minim(sketch);
     reset();
   }
 
@@ -3129,29 +3489,29 @@ static class SoundManager {
    * reset list of owners and audio players
    */
   static void reset() {
-    owners = new HashMap<Object,AudioPlayer>();
-    audioplayers = new HashMap<String,AudioPlayer>();
+    owners = new HashMap<Object, AudioPlayer>();
+    audioplayers = new HashMap<String, AudioPlayer>();
   }
-  
+
   /**
    * if a draw position was specified,
    * draw the sound manager's control(s)
    */
   static void draw() {
-    if(!draw_controls) return;
+    if (!draw_controls) return;
     sketch.pushMatrix();
     sketch.resetMatrix();
     sketch.image(volume_overlay, draw_x, draw_y);
     sketch.popMatrix();
   }
-  
+
   /**
    * if a draw position was specified,
    * clicking on the draw region effects mute/unmute.
    */
   static void clicked(int mx, int my) {
-    if(!draw_controls) return;
-    if(draw_x<=mx && mx <=draw_x+volume_overlay.width && draw_y<=my && my <=draw_y+volume_overlay.height) {
+    if (!draw_controls) return;
+    if (draw_x<=mx && mx <=draw_x+volume_overlay.width && draw_y<=my && my <=draw_y+volume_overlay.height) {
       mute(!muted);
     }
   }
@@ -3163,10 +3523,11 @@ static class SoundManager {
     // We recycle audio players to keep the
     // cpu and memory footprint low.
     AudioPlayer player = audioplayers.get(filename);
-    if(player==null) {
+    if (player==null) {
       player = minim.loadFile(filename);
-      if(muted) player.mute();
-      audioplayers.put(filename, player); }
+      if (muted) player.mute();
+      audioplayers.put(filename, player);
+    }
     owners.put(identifier, player);
   }
 
@@ -3178,8 +3539,8 @@ static class SoundManager {
   static void play(Object identifier) {
     rewind(identifier);
     AudioPlayer ap = owners.get(identifier);
-    if(ap==null) {
-      if(reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
+    if (ap==null) {
+      if (reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
       return;
     }
     ap.play();
@@ -3194,8 +3555,8 @@ static class SoundManager {
   static void loop(Object identifier) {
     rewind(identifier);
     AudioPlayer ap = owners.get(identifier);
-    if(ap==null) {
-      if(reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
+    if (ap==null) {
+      if (reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
       return;
     }
     ap.loop();
@@ -3206,8 +3567,8 @@ static class SoundManager {
    */
   static void pause(Object identifier) {
     AudioPlayer ap = owners.get(identifier);
-    if(ap==null) {
-      if(reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
+    if (ap==null) {
+      if (reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
       return;
     }
     ap.pause();
@@ -3218,8 +3579,8 @@ static class SoundManager {
    */
   static void rewind(Object identifier) {
     AudioPlayer ap = owners.get(identifier);
-    if(ap==null) {
-      if(reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
+    if (ap==null) {
+      if (reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
       return;
     }
     ap.rewind();
@@ -3230,14 +3591,14 @@ static class SoundManager {
    */
   static void stop(Object identifier) {
     AudioPlayer ap = owners.get(identifier);
-    if(ap==null) {
-      if(reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
+    if (ap==null) {
+      if (reportErrors) println("ERROR: Error in SoundManager, no AudioPlayer exists for "+identifier.toString());
       return;
     }
     ap.pause();
     ap.rewind();
   }
-  
+
   /**
    * mute or unmute all audio. Note that this does
    * NOT pause any of the audio files, it simply
@@ -3245,9 +3606,12 @@ static class SoundManager {
    */
   static void mute(boolean _muted) {
     muted = _muted;
-    for(AudioPlayer ap: audioplayers.values()) {
-      if(muted) { ap.mute(); }
-      else { ap.unmute(); }
+    for (AudioPlayer ap : audioplayers.values()) {
+      if (muted) {
+        ap.mute();
+      } else {
+        ap.unmute();
+      }
     }
     volume_overlay = (muted ? unmute_overlay : mute_overlay);
   }
@@ -3266,7 +3630,7 @@ class Sprite extends Positionable {
   SpritePath path;
   float halign=0, valign=0;
   float halfwidth, halfheight;
-  
+
   // Sprites have a specific coordinate that acts as "anchor" when multiple
   // sprites are used for a single actor. When swapping sprite A for sprite
   // B, the two coordinates A(h/vanchor) and B(h/vanchor) line up to the
@@ -3344,7 +3708,7 @@ class Sprite extends Positionable {
     int x = (int) _x;
     int y = (int) _y;
     PImage frame = frames[currentFrame];
-    return alpha(frame.get(x,y));
+    return alpha(frame.get(x, y));
   }
 
   /**
@@ -3368,14 +3732,22 @@ class Sprite extends Positionable {
    * center point.
    */
   void align(int _halign, int _valign) {
-    if(_halign == LEFT)        { halign = halfwidth; }
-    else if(_halign == CENTER) { halign = 0; }
-    else if(_halign == RIGHT)  { halign = -halfwidth; }
+    if (_halign == LEFT) {
+      halign = halfwidth;
+    } else if (_halign == CENTER) {
+      halign = 0;
+    } else if (_halign == RIGHT) {
+      halign = -halfwidth;
+    }
     ox = halign;
 
-    if(_valign == TOP)         { valign = halfheight; }
-    else if(_valign == CENTER) { valign = 0; }
-    else if(_valign == BOTTOM) { valign = -halfheight; }
+    if (_valign == TOP) {
+      valign = halfheight;
+    } else if (_valign == CENTER) {
+      valign = 0;
+    } else if (_valign == BOTTOM) {
+      valign = -halfheight;
+    }
     oy = valign;
   }
 
@@ -3387,21 +3759,29 @@ class Sprite extends Positionable {
     valign = y;
     ox = x;
     oy = y;
-  }  
-  
+  }
+
   /**
    * Indicate the sprite's anchor point
    */
   void anchor(int _hanchor, int _vanchor) {
-    if(_hanchor == LEFT)       { hanchor = 0; }
-    else if(_hanchor == CENTER) { hanchor = halfwidth; }
-    else if(_hanchor == RIGHT)  { hanchor = width; }
+    if (_hanchor == LEFT) {
+      hanchor = 0;
+    } else if (_hanchor == CENTER) {
+      hanchor = halfwidth;
+    } else if (_hanchor == RIGHT) {
+      hanchor = width;
+    }
 
-    if(_vanchor == TOP)        { vanchor = 0; }
-    else if(_vanchor == CENTER) { vanchor = halfheight; }
-    else if(_vanchor == BOTTOM) { vanchor = height; }
+    if (_vanchor == TOP) {
+      vanchor = 0;
+    } else if (_vanchor == CENTER) {
+      vanchor = halfheight;
+    } else if (_vanchor == BOTTOM) {
+      vanchor = height;
+    }
   }
-  
+
   /**
    * explicitly set the anchor point
    */
@@ -3423,13 +3803,15 @@ class Sprite extends Positionable {
    */
   void flipHorizontal() {
     hflip = !hflip;
-    for(PImage img: frames) {
+    for (PImage img : frames) {
       img.loadPixels();
       int[] pxl = new int[img.pixels.length];
       int w = int(width), h = int(height);
-      for(int x=0; x<w; x++) {
-        for(int y=0; y<h; y++) {
-          pxl[x + y*w] = img.pixels[((w-1)-x) + y*w]; }}
+      for (int x=0; x<w; x++) {
+        for (int y=0; y<h; y++) {
+          pxl[x + y*w] = img.pixels[((w-1)-x) + y*w];
+        }
+      }
       img.pixels = pxl;
       img.updatePixels();
     }
@@ -3440,19 +3822,21 @@ class Sprite extends Positionable {
    */
   void flipVertical() {
     vflip = !vflip;
-    for(PImage img: frames) {
+    for (PImage img : frames) {
       img.loadPixels();
       int[] pxl = new int[img.pixels.length];
       int w = int(width), h = int(height);
-      for(int x=0; x<w; x++) {
-        for(int y=0; y<h; y++) {
-          pxl[x + y*w] = img.pixels[x + ((h-1)-y)*w]; }}
+      for (int x=0; x<w; x++) {
+        for (int y=0; y<h; y++) {
+          pxl[x + y*w] = img.pixels[x + ((h-1)-y)*w];
+        }
+      }
       img.pixels = pxl;
       img.updatePixels();
     }
   }
 
-// -- draw methods
+  // -- draw methods
 
   /**
    * Set the frame offset to sync the sprite animation
@@ -3493,7 +3877,7 @@ class Sprite extends Positionable {
       float[] pathdata = path.getNextFrameInformation();
       setScale(pathdata[2], pathdata[3]);
       setRotation(pathdata[4]);
-      if(state!=null) {
+      if (state!=null) {
         state.setActorOffsets(pathdata[0], pathdata[1]);
         state.setActorDimensions(width*sx, height*sy, halign*sx, valign*sy);
       } else {
@@ -3511,8 +3895,10 @@ class Sprite extends Positionable {
    * number for the last frame in the set.
    */
   int getCurrentFrameNumber() {
-    if(path.size() > 0 && !path.looping && framesServed == path.size()) {
-      if(state!=null) { state.finished(); }
+    if (path.size() > 0 && !path.looping && framesServed == path.size()) {
+      if (state!=null) {
+        state.finished();
+      }
       animated = false;
       return numFrames-1;
     }
@@ -3527,29 +3913,29 @@ class Sprite extends Positionable {
    * at the correct location.
    */
   void draw() {
-    draw(0,0); 
+    draw(0, 0);
   }
 
   void draw(float px, float py) {
     if (visible) {
       PImage img = getFrame();
       float imx = x + px + ox - halfwidth,
-             imy = y + py + oy - halfheight;
+        imy = y + py + oy - halfheight;
       image(img, imx, imy);
     }
   }
- 
+
   // pass-through/unused
   void draw(float _a, float _b, float _c, float _d) {
     this.draw();
   }
 
-  boolean drawableFor(float _a, float _b, float _c, float _d) { 
-    return true; 
+  boolean drawableFor(float _a, float _b, float _c, float _d) {
+    return true;
   }
 
   void drawObject() {
-    println("ERROR: something called Sprite.drawObject instead of Sprite.draw."); 
+    println("ERROR: something called Sprite.drawObject instead of Sprite.draw.");
   }
 
   // check if coordinate overlaps the sprite.
@@ -3558,13 +3944,14 @@ class Sprite extends Positionable {
     _y -= oy - halfheight;
     return x <= _x && _x <= x+width && y <= _y && _y <= y+height;
   }
-  
-// -- pathing informmation
+
+  // -- pathing informmation
 
   void reset() {
-    if(path.size()>0) {
+    if (path.size()>0) {
       path.reset();
-      animated = true; }
+      animated = true;
+    }
     framesServed = 0;
     frameOffset = -frameCount;
   }
@@ -3578,10 +3965,11 @@ class Sprite extends Positionable {
    * finished running through its path animation.
    */
   boolean mayChange() {
-    if(path.size()==0) {
+    if (path.size()==0) {
       return true;
     }
-    return !animated; }
+    return !animated;
+  }
 
   /**
    * Set the path loop property.
@@ -3609,25 +3997,25 @@ class Sprite extends Positionable {
    * Set up a (linear interpolated) path from point [1] to point [2]
    */
   void addPathLine(float x1, float y1, float sx1, float sy1, float r1,
-                   float x2, float y2, float sx2, float sy2, float r2,
-                   float duration)
-  // pointless comment to make the 11 arg functor look slightly less horrible
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration)
+    // pointless comment to make the 11 arg functor look slightly less horrible
   {
-    path.addLine(x1,y1,sx1,sy1,r1,  x2,y2,sx2,sy2,r2,  duration);
+    path.addLine(x1, y1, sx1, sy1, r1, x2, y2, sx2, sy2, r2, duration);
   }
 
   /**
    * Set up a (linear interpolated) path from point [1] to point [2]
    */
   void addPathCurve(float x1, float y1, float sx1, float sy1, float r1,
-                   float cx1, float cy1,
-                   float cx2, float cy2,
-                    float x2, float y2, float sx2, float sy2, float r2,
-                    float duration,
-                    float slowdown_ratio)
-  // pointless comment to make the 16 arg functor look slightly less horrible
+    float cx1, float cy1,
+    float cx2, float cy2,
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration,
+    float slowdown_ratio)
+    // pointless comment to make the 16 arg functor look slightly less horrible
   {
-    path.addCurve(x1,y1,sx1,sy1,r1,  cx1,cy1,cx2,cy2,  x2,y2,sx2,sy2,r2,  duration, slowdown_ratio);
+    path.addCurve(x1, y1, sx1, sy1, r1, cx1, cy1, cx2, cy2, x2, y2, sx2, sy2, r2, duration, slowdown_ratio);
   }
 }
 /**
@@ -3652,7 +4040,7 @@ static class SpriteMapHandler {
   /**
    * wrapper for cutTileSpriteSheet cutting ltr/tb
    */
-  static PImage[] cutTiledSpritesheet(String _spritesheet,int widthCount,int heightCount) {
+  static PImage[] cutTiledSpritesheet(String _spritesheet, int widthCount, int heightCount) {
     return cutTiledSpritesheet(_spritesheet, widthCount, heightCount, true);
   }
 
@@ -3677,7 +4065,7 @@ static class SpriteMapHandler {
 
     // safety first: Processing.js and possibly other
     // implementations may require image preloading.
-    if(tileWidth == 0 || tileHeight == 0) {
+    if (tileWidth == 0 || tileHeight == 0) {
       println("ERROR: tile width or height is 0 (possible missing image preload for "+_spritesheet+"?)");
     }
 
@@ -3686,19 +4074,19 @@ static class SpriteMapHandler {
     int i, j;
 
     // left to right, moving through the rows top to bottom
-    if (leftToRightFirst){
-      for (i = 0; i < heightCount; i++){
-        for (j =0; j < widthCount; j++){
-          sprites[spriteIndex++] = spritesheet.get(j*tileWidth,i*tileHeight,tileWidth,tileHeight);
+    if (leftToRightFirst) {
+      for (i = 0; i < heightCount; i++) {
+        for (j =0; j < widthCount; j++) {
+          sprites[spriteIndex++] = spritesheet.get(j*tileWidth, i*tileHeight, tileWidth, tileHeight);
         }
       }
     }
 
     // top to bottom, moving through the columns left to right
     else {
-      for (i = 0; i < widthCount; i++){
-        for (j =0; j < heightCount; j++){
-          sprites[spriteIndex++] = spritesheet.get(i*tileWidth,j*tileHeight,tileWidth,tileHeight);
+      for (i = 0; i < widthCount; i++) {
+        for (j =0; j < heightCount; j++) {
+          sprites[spriteIndex++] = spritesheet.get(i*tileWidth, j*tileHeight, tileWidth, tileHeight);
         }
       }
     }
@@ -3729,9 +4117,16 @@ class SpritePath {
   private class FrameInformation {
     float x, y, sx, sy, r;
     FrameInformation(float _x, float _y, float _sx, float _sy, float _r) {
-      x=_x; y=_y; sx=_sx; sy=_sy; r=_r; }
+      x=_x;
+      y=_y;
+      sx=_sx;
+      sy=_sy;
+      r=_r;
+    }
     String toString() {
-      return "FrameInformation ["+x+", "+y+", "+sx+", "+sy+", "+r+"]"; }}
+      return "FrameInformation ["+x+", "+y+", "+sx+", "+sy+", "+r+"]";
+    }
+  }
 
   /**
    * constructor
@@ -3773,8 +4168,10 @@ class SpritePath {
    * Add frames based on a single point
    */
   void addPoint(float x, float y, float sx, float sy, float r, int span) {
-    FrameInformation pp = new FrameInformation(x,y,sx,sy,r);
-    while(span-->0) { data.add(pp); }
+    FrameInformation pp = new FrameInformation(x, y, sx, sy, r);
+    while (span-->0) {
+      data.add(pp);
+    }
   }
 
   /**
@@ -3783,20 +4180,20 @@ class SpritePath {
    * linear interpolation.
    */
   void addLine(float x1, float y1, float sx1, float sy1, float r1,
-               float x2, float y2, float sx2, float sy2, float r2,
-               float duration)
-  // pointless comment to make the 11 arg functor look slightly less horrible
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration)
+    // pointless comment to make the 11 arg functor look slightly less horrible
   {
     float t, mt;
     for (float i=0; i<=duration; i++) {
       t = i/duration;
       mt = 1-t;
       addPoint(mt*x1 + t*x2,
-               mt*y1 + t*y2,
-               mt*sx1 + t*sx2,
-               mt*sy1 + t*sy2,
-               (noRotation ? r1 : mt*r1 + t*r2),
-               1);
+        mt*y1 + t*y2,
+        mt*sx1 + t*sx2,
+        mt*sy1 + t*sy2,
+        (noRotation ? r1 : mt*r1 + t*r2),
+        1);
     }
   }
 
@@ -3807,12 +4204,12 @@ class SpritePath {
    * interpolation, using a mix ration indicated by <slowdown_ratio>.
    */
   void addCurve(float x1, float y1, float sx1, float sy1, float r1,
-               float cx1, float cy1,
-               float cx2, float cy2,
-                float x2, float y2, float sx2, float sy2, float r2,
-                float duration,
-                float slowdown_ratio)
-  // pointless comment to make the 16 arg functor look slightly less horrible
+    float cx1, float cy1,
+    float cx2, float cy2,
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration,
+    float slowdown_ratio)
+    // pointless comment to make the 16 arg functor look slightly less horrible
   {
     float pt, t, mt, x, y, dx, dy, rotation;
     // In order to perform double interpolation, we need both the
@@ -3835,33 +4232,37 @@ class SpritePath {
       // The actual [t] used depends on the mix ratio. A mix ratio of 1 means sprites slow down
       // along curves based on how strong the curve is, a ration of 0 means the sprite travels
       // at a fixed speed. Anything in between runs at a linear interpolation of the two.
-      if (slowdown_ratio==0) {}
-      else if (slowdown_ratio==1) { t = pt; }
-      else { t = slowdown_ratio*pt + (1-slowdown_ratio)*t; }
+      if (slowdown_ratio==0) {
+      } else if (slowdown_ratio==1) {
+        t = pt;
+      } else {
+        t = slowdown_ratio*pt + (1-slowdown_ratio)*t;
+      }
 
       // for convenience, we alias (1-t)
       mt = 1-t;
 
       // Get the x/y coordinate for this time value:
-      x = getCubicBezierValue(x1,cx1,cx2,x2,t,mt);
-      y = getCubicBezierValue(y1,cy1,cy2,y2,t,mt);
+      x = getCubicBezierValue(x1, cx1, cx2, x2, t, mt);
+      y = getCubicBezierValue(y1, cy1, cy2, y2, t, mt);
 
       // Get the rotation at this coordinate:
-      dx = getCubicBezierDerivativeValue(x1,cx1,cx2,x2,t);
-      dy = getCubicBezierDerivativeValue(y1,cy1,cy2,y2,t);
-      rotation = atan2(dy,dx);
+      dx = getCubicBezierDerivativeValue(x1, cx1, cx2, x2, t);
+      dy = getCubicBezierDerivativeValue(y1, cy1, cy2, y2, t);
+      rotation = atan2(dy, dx);
 
       // NOTE:  if this was a curve based on linear->curve points, the first point will
       // have an incorrect dx/dy of (0,0), because the first control point is equal to the
       // starting coordinate. Instead, we must find dx/dy based on the next [t] value!
-      if(i==0 && rotation==0) {
+      if (i==0 && rotation==0) {
         float nt = trp[1], nmt = 1-nt;
-        dx = getCubicBezierValue(x1,cx1,cx2,x2,nt,nmt) - x;
-        dy = getCubicBezierValue(y1,cy1,cy2,y2,nt,nmt) - y;
-        rotation = atan2(dy,dx); }
+        dx = getCubicBezierValue(x1, cx1, cx2, x2, nt, nmt) - x;
+        dy = getCubicBezierValue(y1, cy1, cy2, y2, nt, nmt) - y;
+        rotation = atan2(dy, dx);
+      }
 
       // Now that we have all the frame information, interpolate and move on
-      addPoint(x, y, mt*sx1 + t*sx2,  mt*sy1 + t*sy2, (noRotation? r1 : rotation), 1);
+      addPoint(x, y, mt*sx1 + t*sx2, mt*sy1 + t*sy2, (noRotation? r1 : rotation), 1);
     }
   }
 
@@ -3898,9 +4299,13 @@ class SpritePath {
    */
   float[] getNextFrameInformation() {
     int frame = pathOffset + servedFrame++;
-    if(frame<0) { frame = 0; }
-    else if(!looping && frame>=data.size()) { frame = data.size()-1; }
-    else { frame = frame % data.size(); }
+    if (frame<0) {
+      frame = 0;
+    } else if (!looping && frame>=data.size()) {
+      frame = data.size()-1;
+    } else {
+      frame = frame % data.size();
+    }
     FrameInformation pp = data.get(frame);
     return new float[]{pp.x, pp.y, pp.sx, pp.sy, pp.r};
   }
@@ -3910,7 +4315,9 @@ class SpritePath {
    */
   String toString() {
     String s = "";
-    for(FrameInformation p: data) { s += p.toString() + "\n"; }
+    for (FrameInformation p : data) {
+      s += p.toString() + "\n";
+    }
     return s;
   }
 
@@ -3920,13 +4327,13 @@ class SpritePath {
    * caching, so it can drive down framerates by quite a bit.
    */
   void draw() {
-    if(data.size()==0) return;
+    if (data.size()==0) return;
     ellipseMode(CENTER);
     FrameInformation cur, prev = data.get(0);
-    for(int i=0; i<data.size(); i++) {
+    for (int i=0; i<data.size(); i++) {
       cur = data.get(i);
-      line(prev.x,prev.y, cur.x, cur.y);
-      ellipse(cur.x,cur.y,5,5);
+      line(prev.x, prev.y, cur.x, cur.y);
+      ellipse(cur.x, cur.y, 5, 5);
       prev = cur;
     }
   }
@@ -3945,55 +4352,55 @@ static class SpritePathChunker {
 
   // Legendre-Gauss abscissae for n=25
   static final float[] Tvalues = {-0.0640568928626056299791002857091370970011,
-                       0.0640568928626056299791002857091370970011,
-                      -0.1911188674736163106704367464772076345980,
-                       0.1911188674736163106704367464772076345980,
-                      -0.3150426796961633968408023065421730279922,
-                       0.3150426796961633968408023065421730279922,
-                      -0.4337935076260451272567308933503227308393,
-                       0.4337935076260451272567308933503227308393,
-                      -0.5454214713888395626995020393223967403173,
-                       0.5454214713888395626995020393223967403173,
-                      -0.6480936519369755455244330732966773211956,
-                       0.6480936519369755455244330732966773211956,
-                      -0.7401241915785543579175964623573236167431,
-                       0.7401241915785543579175964623573236167431,
-                      -0.8200019859739029470802051946520805358887,
-                       0.8200019859739029470802051946520805358887,
-                      -0.8864155270044010714869386902137193828821,
-                       0.8864155270044010714869386902137193828821,
-                      -0.9382745520027327978951348086411599069834,
-                       0.9382745520027327978951348086411599069834,
-                      -0.9747285559713094738043537290650419890881,
-                       0.9747285559713094738043537290650419890881,
-                      -0.9951872199970213106468008845695294439793,
-                       0.9951872199970213106468008845695294439793};
+    0.0640568928626056299791002857091370970011,
+    -0.1911188674736163106704367464772076345980,
+    0.1911188674736163106704367464772076345980,
+    -0.3150426796961633968408023065421730279922,
+    0.3150426796961633968408023065421730279922,
+    -0.4337935076260451272567308933503227308393,
+    0.4337935076260451272567308933503227308393,
+    -0.5454214713888395626995020393223967403173,
+    0.5454214713888395626995020393223967403173,
+    -0.6480936519369755455244330732966773211956,
+    0.6480936519369755455244330732966773211956,
+    -0.7401241915785543579175964623573236167431,
+    0.7401241915785543579175964623573236167431,
+    -0.8200019859739029470802051946520805358887,
+    0.8200019859739029470802051946520805358887,
+    -0.8864155270044010714869386902137193828821,
+    0.8864155270044010714869386902137193828821,
+    -0.9382745520027327978951348086411599069834,
+    0.9382745520027327978951348086411599069834,
+    -0.9747285559713094738043537290650419890881,
+    0.9747285559713094738043537290650419890881,
+    -0.9951872199970213106468008845695294439793,
+    0.9951872199970213106468008845695294439793};
 
   // Legendre-Gauss weights for n=25
   static final float[] Cvalues = {0.1279381953467521593204025975865079089999,
-                      0.1279381953467521593204025975865079089999,
-                      0.1258374563468283025002847352880053222179,
-                      0.1258374563468283025002847352880053222179,
-                      0.1216704729278033914052770114722079597414,
-                      0.1216704729278033914052770114722079597414,
-                      0.1155056680537255991980671865348995197564,
-                      0.1155056680537255991980671865348995197564,
-                      0.1074442701159656343712356374453520402312,
-                      0.1074442701159656343712356374453520402312,
-                      0.0976186521041138843823858906034729443491,
-                      0.0976186521041138843823858906034729443491,
-                      0.0861901615319532743431096832864568568766,
-                      0.0861901615319532743431096832864568568766,
-                      0.0733464814110802998392557583429152145982,
-                      0.0733464814110802998392557583429152145982,
-                      0.0592985849154367833380163688161701429635,
-                      0.0592985849154367833380163688161701429635,
-                      0.0442774388174198077483545432642131345347,
-                      0.0442774388174198077483545432642131345347,
-                      0.0285313886289336633705904233693217975087,
-                      0.0285313886289336633705904233693217975087,
-                      0.0123412297999872001830201639904771582223,
-                      0.0123412297999872001830201639904771582223};
+    0.1279381953467521593204025975865079089999,
+    0.1258374563468283025002847352880053222179,
+    0.1258374563468283025002847352880053222179,
+    0.1216704729278033914052770114722079597414,
+    0.1216704729278033914052770114722079597414,
+    0.1155056680537255991980671865348995197564,
+    0.1155056680537255991980671865348995197564,
+    0.1074442701159656343712356374453520402312,
+    0.1074442701159656343712356374453520402312,
+    0.0976186521041138843823858906034729443491,
+    0.0976186521041138843823858906034729443491,
+    0.0861901615319532743431096832864568568766,
+    0.0861901615319532743431096832864568568766,
+    0.0733464814110802998392557583429152145982,
+    0.0733464814110802998392557583429152145982,
+    0.0592985849154367833380163688161701429635,
+    0.0592985849154367833380163688161701429635,
+    0.0442774388174198077483545432642131345347,
+    0.0442774388174198077483545432642131345347,
+    0.0285313886289336633705904233693217975087,
+    0.0285313886289336633705904233693217975087,
+    0.0123412297999872001830201639904771582223,
+    0.0123412297999872001830201639904771582223};
 
   /**
    * Naive time parameterisation based on frame duration.
@@ -4005,16 +4412,16 @@ static class SpritePathChunker {
    * 4) the resulting list is our time parameterisation.
    */
   static float[] getTimeValues(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float frames) {
-    float curvelen = computeCubicCurveLength(1.0,x1,y1,x2,y2,x3,y3,x4,y4),
-          seglen = curvelen/frames,
-          seglen10 = seglen/10,
-          t,
-          increment=0.01,
-          curlen = 0,
-          prevlen = 0;
+    float curvelen = computeCubicCurveLength(1.0, x1, y1, x2, y2, x3, y3, x4, y4),
+      seglen = curvelen/frames,
+      seglen10 = seglen/10,
+      t,
+      increment=0.01,
+      curlen = 0,
+      prevlen = 0;
 
     // before we do the real run, find an appropriate t increment
-    while (computeCubicCurveLength(increment,x1,y1,x2,y2,x3,y3,x4,y4) > seglen10) {
+    while (computeCubicCurveLength(increment, x1, y1, x2, y2, x3, y3, x4, y4) > seglen10) {
       increment /= 2.0;
     }
 
@@ -4025,11 +4432,11 @@ static class SpritePathChunker {
     int frame = 1;
     for (t = 0; t < 1.0 && frame<alen; t += increment) {
       // get length of curve over interval [0,t]
-      curlen = computeCubicCurveLength(t,x1,y1,x2,y2,x3,y3,x4,y4);
+      curlen = computeCubicCurveLength(t, x1, y1, x2, y2, x3, y3, x4, y4);
 
       // Did we run past the acceptable segment length?
       // If so, record this [t] as starting a new segment.
-      while(curlen > frame*seglen) {
+      while (curlen > frame*seglen) {
         len[frame] = curlen;
         trp[frame++] = t;
         prevlen = curlen;
@@ -4037,7 +4444,9 @@ static class SpritePathChunker {
     }
 
     // Make sure that any gaps left at the end of the path are filled with 1.0
-    while(frame<alen) { trp[frame++] = 1.0; }
+    while (frame<alen) {
+      trp[frame++] = 1.0;
+    }
     return trp;
   }
 
@@ -4054,9 +4463,10 @@ static class SpritePathChunker {
     float sum = 0;
     int tlen = Tvalues.length;
     float z2 = z/2.0;  // interval-correction
-    for(int i=0; i<tlen; i++) {
+    for (int i=0; i<tlen; i++) {
       float corrected_t = z2 * Tvalues[i] + z2;
-      sum += Cvalues[i] * f(corrected_t,x1,y1,x2,y2,x3,y3,x4,y4); }
+      sum += Cvalues[i] * f(corrected_t, x1, y1, x2, y2, x3, y3, x4, y4);
+    }
     return z2 * sum;
   }
 
@@ -4067,8 +4477,8 @@ static class SpritePathChunker {
    */
   private static float f(float t, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4)
   {
-    float xbase = ddtsqr(t,x1,x2,x3,x4);
-    float ybase = ddtsqr(t,y1,y2,y3,y4);
+    float xbase = ddtsqr(t, x1, x2, x3, x4);
+    float ybase = ddtsqr(t, y1, y2, y3, y4);
     float combined = xbase*xbase + ybase*ybase;
     return sqrt(combined);
   }
@@ -4091,7 +4501,7 @@ class State {
   Sprite sprite;
   Actor actor;
   int duration = -1,
-      served = 0;
+    served = 0;
 
   // this point is considered the "center point" when
   // swapping between states. If a state has an anchor
@@ -4116,43 +4526,51 @@ class State {
   /**
    * add path points to a state
    */
-  void addPathPoint(float x, float y, int duration) { sprite.addPathPoint(x, y, 1,1,0, duration); }
+  void addPathPoint(float x, float y, int duration) {
+    sprite.addPathPoint(x, y, 1, 1, 0, duration);
+  }
 
   /**
    * add path points to a state (explicit scale and rotations)
    */
-  void addPathPoint(float x, float y, float sx, float sy, float r, int duration) { sprite.addPathPoint(x, y, sx, sy, r, duration); }
+  void addPathPoint(float x, float y, float sx, float sy, float r, int duration) {
+    sprite.addPathPoint(x, y, sx, sy, r, duration);
+  }
 
   /**
    * add a linear path to the state
    */
   void addPathLine(float x1, float y1, float x2, float y2, float duration) {
-    sprite.addPathLine(x1,y1,1,1,0,  x2,y2,1,1,0,  duration); }
+    sprite.addPathLine(x1, y1, 1, 1, 0, x2, y2, 1, 1, 0, duration);
+  }
 
   /**
    * add a linear path to the state (explicit scale and rotations)
    */
   void addPathLine(float x1, float y1, float sx1, float sy1, float r1,
-                   float x2, float y2, float sx2, float sy2, float r2,
-                   float duration) {
-    sprite.addPathLine(x1,y1,sx1,sy1,r1,  x2,y2,sx2,sy2,r2,  duration); }
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration) {
+    sprite.addPathLine(x1, y1, sx1, sy1, r1, x2, y2, sx2, sy2, r2, duration);
+  }
 
   /**
    * add a curved path to the state
    */
-  void addPathCurve(float x1, float y1,  float cx1, float cy1,  float cx2, float cy2,  float x2, float y2, float duration, float slowdown_ratio) {
-    sprite.addPathCurve(x1,y1,1,1,0,  cx1,cy1,cx2,cy2,  x2,y2,1,1,0,  duration, slowdown_ratio); }
+  void addPathCurve(float x1, float y1, float cx1, float cy1, float cx2, float cy2, float x2, float y2, float duration, float slowdown_ratio) {
+    sprite.addPathCurve(x1, y1, 1, 1, 0, cx1, cy1, cx2, cy2, x2, y2, 1, 1, 0, duration, slowdown_ratio);
+  }
 
   /**
    * add a curved path to the state (explicit scale and rotations)
    */
   void addPathCurve(float x1, float y1, float sx1, float sy1, float r1,
-                   float cx1, float cy1,
-                   float cx2, float cy2,
-                    float x2, float y2, float sx2, float sy2, float r2,
-                    float duration,
-                    float slowdown_ratio) {
-    sprite.addPathCurve(x1,y1,sx1,sy1,r1,  cx1,cy1,cx2,cy2,  x2,y2,sx2,sy2,r2,  duration, slowdown_ratio); }
+    float cx1, float cy1,
+    float cx2, float cy2,
+    float x2, float y2, float sx2, float sy2, float r2,
+    float duration,
+    float slowdown_ratio) {
+    sprite.addPathCurve(x1, y1, sx1, sy1, r1, cx1, cy1, cx2, cy2, x2, y2, sx2, sy2, r2, duration, slowdown_ratio);
+  }
 
   /**
    * incidate whether or not this is a looping path
@@ -4194,41 +4612,46 @@ class State {
   }
 
   // reset a sprite (used when swapping states)
-  void reset() { 
+  void reset() {
     sprite.reset();
     served = 0;
   }
 
   // signal to the actor that the sprite is done running its path
   void finished() {
-    if(actor!=null) {
-      actor.handleStateFinished(this); }}
+    if (actor!=null) {
+      actor.handleStateFinished(this);
+    }
+  }
 
   // if the sprite has a non-looping path: is it done running that path?
   boolean mayChange() {
     if (duration != -1) {
       return false;
     }
-    return sprite.mayChange(); 
+    return sprite.mayChange();
   }
 
   // drawing the state means draw the sprite
   void draw(boolean disabled) {
     // if disabled, only draw every other frame
-    if(disabled && frameCount%2==0) {}
+    if (disabled && frameCount%2==0) {
+    }
     //otherwise, draw all frames
-    else { sprite.draw(0,0); }
-    served++; 
-    if(served == duration) {
+    else {
+      sprite.draw(0, 0);
+    }
+    served++;
+    if (served == duration) {
       finished();
     }
   }
-  
+
   // check if coordinate is in sprite
   boolean over(float _x, float _y) {
-    return sprite.over(_x,_y);
+    return sprite.over(_x, _y);
   }
-  
+
   // set sprite's animation
   void setAnimationSpeed(float factor) {
     sprite.setAnimationSpeed(factor);
@@ -4247,9 +4670,9 @@ class TilingSprite extends Positionable {
    * Set up a sprite to be tiled from x1/y1 to x2/y2 from file
    */
   // FIXME: temporarily commented off, because of a possible bug in Pjs
-//  TilingSprite(String spritesheet, float minx, float miny, float maxx, float maxy) {
-//    this(new Sprite(spritesheet),minx,miny,maxx,maxy);
-//  }
+  //  TilingSprite(String spritesheet, float minx, float miny, float maxx, float maxy) {
+  //    this(new Sprite(spritesheet),minx,miny,maxx,maxy);
+  //  }
 
   /**
    * Set up a sprite to be tiled from x1/y1 to x2/y2 from Sprite
@@ -4262,7 +4685,7 @@ class TilingSprite extends Positionable {
     _sprite.align(LEFT, TOP);
     sprite = _sprite;
   }
-  
+
   /**
    * draw this sprite repretitively
    */
@@ -4271,13 +4694,13 @@ class TilingSprite extends Positionable {
     //        is at this point, because it matters for
     //        determining how many sprite blocks to draw.
     float ox = sprite.x, oy = sprite.y, x, y,
-          sx = max(x1, vx - (vx-x1)%sprite.width),
-          sy = max(y1, vy - (vy-y1)%sprite.height),
-          ex = min(x2, vx+2*vw), // ideally, this is vx + vw + {something that ensures the rightmost block is drawn}
-          ey = min(y2, vy+2*vh); // ideally, this is vy + vh + {something that ensures the bottommost block is drawn}
-    for(x = sx; x < ex; x += sprite.width){
-      for(y = sy; y < ey; y += sprite.height){
-        sprite.draw(x,y);
+      sx = max(x1, vx - (vx-x1)%sprite.width),
+      sy = max(y1, vy - (vy-y1)%sprite.height),
+      ex = min(x2, vx+2*vw), // ideally, this is vx + vw + {something that ensures the rightmost block is drawn}
+      ey = min(y2, vy+2*vh); // ideally, this is vy + vh + {something that ensures the bottommost block is drawn}
+    for (x = sx; x < ex; x += sprite.width) {
+      for (y = sy; y < ey; y += sprite.height) {
+        sprite.draw(x, y);
       }
     }
   }
@@ -4291,7 +4714,8 @@ class TilingSprite extends Positionable {
   }
 
   // unused for tiling sprites
-  void drawObject() {}
+  void drawObject() {
+  }
 }
 /**
  * Tracking interactors etc. track any
@@ -4318,7 +4742,9 @@ static class GenericTracker {
   static void track(Positionable hunter, Positionable prey, float speed) {
     float x1=prey.x, y1=prey.y, x2=hunter.x, y2=hunter.y;
     float angle = atan2(y2-y1, x2-x1);
-    if(angle<0) { angle += 2*PI; }
+    if (angle<0) {
+      angle += 2*PI;
+    }
     float ix = -cos(angle);
     float iy = -sin(angle);
     hunter.addImpulse(speed*ix, speed*iy);
@@ -4332,20 +4758,20 @@ static class GenericTracker {
 abstract class Trigger extends Positionable {
   // does this trigger need removing? is it enabled?
   boolean remove = false, disabled = false;
-  
+
   String triggername="";
-  
+
   Trigger(String name) {
-    triggername = name;  
+    triggername = name;
   }
 
   Trigger(String name, float x, float y, float w, float h) {
-    super(x,y,w,h);
+    super(x, y, w, h);
     triggername = name;
   }
-  
+
   void setArea(float x, float y, float w, float h) {
-    setPosition(x,y);
+    setPosition(x, y);
     width = w;
     height = h;
   }
@@ -4353,20 +4779,26 @@ abstract class Trigger extends Positionable {
   boolean drawableFor(float x, float y, float w, float h) {
     return x<=this.x+width && this.x<=x+w && y<=this.y+height && this.y<=y+h;
   }
-  
+
   void drawObject() {
-    stroke(255,127,0,150);
-    fill(255,127,0,150);
-    rect(-width/2,height/2,width,height);
+    stroke(255, 127, 0, 150);
+    fill(255, 127, 0, 150);
+    rect(-width/2, height/2, width, height);
     fill(0);
     textSize(12);
     float tw = textWidth(triggername);
-    text(triggername,-5-tw,height);
+    text(triggername, -5-tw, height);
   }
-  
-  void enable() { disabled = false; }
-  void disable() { disabled = true; }
-  void removeTrigger() { remove = true; }
+
+  void enable() {
+    disabled = false;
+  }
+  void disable() {
+    disabled = true;
+  }
+  void removeTrigger() {
+    remove = true;
+  }
 
   abstract void run(LevelLayer level, Actor actor, float[] intersection);
 }
@@ -4382,20 +4814,39 @@ class ViewBox {
 
   // viewbox values
   float x=0, y=0, w=0, h=0;
-  
-  ViewBox() {}
-  ViewBox(float _w, float _h) { w = _w; h = _h; }
-  ViewBox(float _x, float _y, float _w, float _h) { x = _x; y = _y; w = _w; h = _h; }
-  String toString() { return x+"/"+y+" - "+w+"/"+h; }
+
+  ViewBox() {
+  }
+  ViewBox(float _w, float _h) {
+    w = _w;
+    h = _h;
+  }
+  ViewBox(float _x, float _y, float _w, float _h) {
+    x = _x;
+    y = _y;
+    w = _w;
+    h = _h;
+  }
+  String toString() {
+    return x+"/"+y+" - "+w+"/"+h;
+  }
 
   // current layer transform values
   float llox=0, lloy=0, llsx=1, llsy=1;
 
   // ye olde getterse
-  float getX()      { return x-llox; }
-  float getY()      { return y-lloy; }
-  float getWidth()  { return w*llsx; }
-  float getHeight() { return h*llsy; }
+  float getX() {
+    return x-llox;
+  }
+  float getY() {
+    return y-lloy;
+  }
+  float getWidth() {
+    return w*llsx;
+  }
+  float getHeight() {
+    return h*llsy;
+  }
 
   // the level layer transforms for the layer
   // that the viewbox is currently used by,
@@ -4431,78 +4882,86 @@ class ViewBox {
     // Get actor coordinates, transformed to screen
     // coordinates, and forced to integer values.
     float ax = round(who.getX()),
-          ay = round(who.getY());
-          
+      ay = round(who.getY());
+
 
     // Ideally the actor is in the center of the viewbox,
     // but the level edges may require different positioning.
     float idealx = ax - w/2,
-          idealy = ay - h/2;
+      idealy = ay - h/2;
 
     // set values based on visual constraints
-    x = min( max(0,idealx), level.width - w );
-    y = min( max(0,idealy), level.height - h );
+    x = min( max(0, idealx), level.width - w );
+    y = min( max(0, idealy), level.height - h );
   }
 }
 
 
-  /**
-   * Debug function for drawing bounding boxes to the screen.
-   */
-  static void debugfunctions_drawBoundingBox(float[] bounds, PApplet sketch) {
-    sketch.stroke(255,0,0);
-    sketch.fill(0,50);
-    sketch.beginShape();
-    for(int i=0, last=bounds.length; i<last; i+=2) {
-      sketch.vertex(bounds[i],bounds[i+1]);
-    }
-    sketch.endShape(CLOSE); 
+/**
+ * Debug function for drawing bounding boxes to the screen.
+ */
+static void debugfunctions_drawBoundingBox(float[] bounds, PApplet sketch) {
+  sketch.stroke(255, 0, 0);
+  sketch.fill(0, 50);
+  sketch.beginShape();
+  for (int i=0, last=bounds.length; i<last; i+=2) {
+    sketch.vertex(bounds[i], bounds[i+1]);
   }
+  sketch.endShape(CLOSE);
+}
 
 
-  /**
-   * Draw a nice looking grid
-   */
-  void debugfunctions_drawBackground(float width, float height) {
-    background(255,255,252);
-    strokeWeight(1);
-    fill(0);
-    // fine grid
-    stroke(235);
-    float x, y;
-    for (x = -width; x < width; x += 10) {
-      line(x,-height,x,height); }
-    for (y = -height; y < height; y += 10) {
-      line(-width,y,width,y); }
-    // coarse grid
-    stroke(208);
-    for (x = -width; x < width; x += 100) {
-      line(x,-height,x,height); }
-    for (y = -height; y < height; y += 100) {
-      line(-width,y,width,y); }
-    // reset to black
-    stroke(0);
-  }
 /**
  * Draw a nice looking grid
  */
-void drawBackground(float width, float height) {
-  background(255,255,252);
+void debugfunctions_drawBackground(float width, float height) {
+  background(255, 255, 252);
   strokeWeight(1);
   fill(0);
   // fine grid
   stroke(235);
   float x, y;
   for (x = -width; x < width; x += 10) {
-    line(x,-height,x,height); }
+    line(x, -height, x, height);
+  }
   for (y = -height; y < height; y += 10) {
-    line(-width,y,width,y); }
+    line(-width, y, width, y);
+  }
   // coarse grid
   stroke(208);
   for (x = -width; x < width; x += 100) {
-    line(x,-height,x,height); }
+    line(x, -height, x, height);
+  }
   for (y = -height; y < height; y += 100) {
-    line(-width,y,width,y); }
+    line(-width, y, width, y);
+  }
+  // reset to black
+  stroke(0);
+}
+/**
+ * Draw a nice looking grid
+ */
+void drawBackground(float width, float height) {
+  background(255, 255, 252);
+  strokeWeight(1);
+  fill(0);
+  // fine grid
+  stroke(235);
+  float x, y;
+  for (x = -width; x < width; x += 10) {
+    line(x, -height, x, height);
+  }
+  for (y = -height; y < height; y += 10) {
+    line(-width, y, width, y);
+  }
+  // coarse grid
+  stroke(208);
+  for (x = -width; x < width; x += 100) {
+    line(x, -height, x, height);
+  }
+  for (y = -height; y < height; y += 100) {
+    line(-width, y, width, y);
+  }
   // reset to black
   stroke(0);
 }
@@ -4513,90 +4972,90 @@ void drawBackground(float width, float height) {
  *     actually load the code      *
  *    if located in a directory    *
  *     of the same name. Feel      *
- *       free to rename it.        * 
+ *       free to rename it.        *
  *                                 *
  ***********************************/
- 
+
 
 /* @ p j s  preload="docs/tutorial/graphics/mario/small/Standing-mario.gif"; */
 
 /*
 
-final int screenWidth = 512;
-final int screenHeight = 432;
-void initialize() { 
-  addScreen("test", new TestLevel(width,height)); 
-}
-
-class TestLevel extends Level {
-  TestLevel(float w, float h) {
-    super(w,h); 
-    addLevelLayer("test", new TestLayer(this));
-  }
-  
-  void draw() {
-    fill(0,10);
-    rect(-1,-1,width+2,height+2);
-    super.draw();
-  }
-}
-
-class TestLayer extends LevelLayer {
-  TestObject t1;
-  
-  TestLayer(Level p) {
-    super(p,p.width,p.height); 
-    showBoundaries = true;
-    
-    int v = 10;
-
-    t1 = new TestObject(width/2+v/2, height/2-210);
-    t1.setForces(5,0);
-    
-    t1.setForces(0,0.01);
-    t1.setAcceleration(0,0.1);
-
-    addPlayer(t1);
-
-    addBoundary(new Boundary(width/2+230,height,width/2+200,0));
-    addBoundary(new Boundary(width/2-180,0,width/2-150,height));   
-    addBoundary(new Boundary(width,height/2-200,0,height/2-120));
-    addBoundary(new Boundary(0,height/2+200,width,height/2+120));
-
-    //addBoundary(new Boundary(width/2,height/2,width/2 + v,height/2));
-  }
-
-  void draw() {
-    super.draw();
-    viewbox.track(parent,t1);
-  }
-}
-
-class TestObject extends Player {
-  boolean small = true;
-  
-  TestObject(float x, float y) {
-    super("test");
-    addState(new State("test","docs/tutorial/graphics/mario/small/Standing-mario.gif"));
-    setPosition(x,y);
-    Decal attachment = new Decal("static.gif",width,0);
-    addDecal(attachment);
-  }
-  
-  void addState(State s) {
-    s.sprite.anchor(CENTER, BOTTOM);
-    super.addState(s);
-  }
-  
-  void keyPressed(char key, int keyCode) {
-    if(small) {
-      addState(new State("test","docs/tutorial/graphics/mario/big/Standing-mario.gif"));
-    }
-    else {
-      addState(new State("test","docs/tutorial/graphics/mario/small/Standing-mario.gif"));
-    }
-    small = !small; 
-  }
-}
-
-*/
+ final int screenWidth = 512;
+ final int screenHeight = 432;
+ void initialize() {
+ addScreen("test", new TestLevel(width,height));
+ }
+ 
+ class TestLevel extends Level {
+ TestLevel(float w, float h) {
+ super(w,h);
+ addLevelLayer("test", new TestLayer(this));
+ }
+ 
+ void draw() {
+ fill(0,10);
+ rect(-1,-1,width+2,height+2);
+ super.draw();
+ }
+ }
+ 
+ class TestLayer extends LevelLayer {
+ TestObject t1;
+ 
+ TestLayer(Level p) {
+ super(p,p.width,p.height);
+ showBoundaries = true;
+ 
+ int v = 10;
+ 
+ t1 = new TestObject(width/2+v/2, height/2-210);
+ t1.setForces(5,0);
+ 
+ t1.setForces(0,0.01);
+ t1.setAcceleration(0,0.1);
+ 
+ addPlayer(t1);
+ 
+ addBoundary(new Boundary(width/2+230,height,width/2+200,0));
+ addBoundary(new Boundary(width/2-180,0,width/2-150,height));
+ addBoundary(new Boundary(width,height/2-200,0,height/2-120));
+ addBoundary(new Boundary(0,height/2+200,width,height/2+120));
+ 
+ //addBoundary(new Boundary(width/2,height/2,width/2 + v,height/2));
+ }
+ 
+ void draw() {
+ super.draw();
+ viewbox.track(parent,t1);
+ }
+ }
+ 
+ class TestObject extends Player {
+ boolean small = true;
+ 
+ TestObject(float x, float y) {
+ super("test");
+ addState(new State("test","docs/tutorial/graphics/mario/small/Standing-mario.gif"));
+ setPosition(x,y);
+ Decal attachment = new Decal("static.gif",width,0);
+ addDecal(attachment);
+ }
+ 
+ void addState(State s) {
+ s.sprite.anchor(CENTER, BOTTOM);
+ super.addState(s);
+ }
+ 
+ void keyPressed(char key, int keyCode) {
+ if(small) {
+ addState(new State("test","docs/tutorial/graphics/mario/big/Standing-mario.gif"));
+ }
+ else {
+ addState(new State("test","docs/tutorial/graphics/mario/small/Standing-mario.gif"));
+ }
+ small = !small;
+ }
+ }
+ 
+ */
