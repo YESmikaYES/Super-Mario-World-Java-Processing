@@ -1,4 +1,4 @@
-/**
+  /**
  * The muncher plant. To touch it is to lose.
  */
 class Muncher extends BoundedMarioEnemy {
