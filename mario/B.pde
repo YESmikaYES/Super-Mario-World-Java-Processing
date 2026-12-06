@@ -8,14 +8,21 @@ class Mario extends Player {
   boolean canShoot = false;
   String spriteSet = "mario";
   String type = "small";
-  
+
   /**
    * Mario can carry keys! It's magical!
    */
   Decal key = null;
-  boolean hasKey = false; 
-  void getKey() { hasKey = true; key = new KeyDecal(width,0); addDecal(key); }
-  void removeKey() { hasKey = false; removeDecal(key); }
+  boolean hasKey = false;
+  void getKey() {
+    hasKey = true;
+    key = new KeyDecal(width, 0);
+    addDecal(key);
+  }
+  void removeKey() {
+    hasKey = false;
+    removeDecal(key);
+  }
 
   Mario() {
     super("Mario");
@@ -34,14 +41,14 @@ class Mario extends Player {
 
   void setSpriteSet(String setName) {
     spriteSet = setName;
-    setupStates(spriteSet,type);
+    setupStates(spriteSet, type);
   }
 
   void setSpriteType(String typeName) {
     type = typeName;
-    setupStates(spriteSet,type);
+    setupStates(spriteSet, type);
   }
-  
+
   // make sure all states are center/bottom anchored
   void addState(State st) {
     st.sprite.anchor(CENTER, BOTTOM);
@@ -62,11 +69,11 @@ class Mario extends Player {
     addState(new State("running", "graphics/"+spriteSet+"/"+type+"/Running-mario.gif", 1, 4));
 
     // dead state O_O
-    if(type == "small") {
+    if (type == "small") {
       State dead = new State("dead", "graphics/"+spriteSet+"/"+type+"/Dead-mario.gif", 1, 2);
       dead.setAnimationSpeed(0.25);
       dead.setDuration(100);
-      addState(dead);   
+      addState(dead);
       SoundManager.load(dead, "audio/Dead mario.mp3");
     }
 
@@ -86,7 +93,7 @@ class Mario extends Player {
     State won = new State("won", "graphics/"+spriteSet+"/"+type+"/Standing-mario.gif");
     won.setDuration(240);
     addState(won);
-    
+
     // being hit requires a sound effect too
     SoundManager.load("mario hit", "audio/Pipe.mp3");
   }
@@ -105,27 +112,46 @@ class Mario extends Player {
     if (active.name=="dead" || active.name=="won") return;
 
     // what do we "do"? (i.e. movement wise)
-    if (active.name!="crouching" && (isKeyDown('A') || isKeyDown('D'))) {
-      if (isKeyDown('A')) {
-        // when we walk left, we need to flip the sprite
-        setHorizontalFlip(true);
-        // walking left means we get a negative impulse along the x-axis:
-        addImpulse(-speed, 0);
-        // and we set the viewing direction to "left"
-        setViewDirection(-1, 0);
-      }
-      if (isKeyDown('D')) {
-        // when we walk right, we need to NOT flip the sprite =)
-        setHorizontalFlip(false);
-        // walking right means we get a positive impulse along the x-axis:
-        addImpulse(speed, 0);
-        // and we set the viewing direction to "right"
-        setViewDirection(1, 0);
+    if (active.name!="crouching") {
+      if (isKeyDown('A') || isKeyDown('D')) {
+        if (isKeyDown('A')) {
+          // when we walk left, we need to flip the sprite
+          setHorizontalFlip(true);
+          // walking left means we get a negative impulse along the x-axis:
+          addImpulse(-speed, 0);
+          // and we set the viewing direction to "left"
+          setViewDirection(-1, 0);
+        }
+        if (isKeyDown('D')) {
+          // when we walk right, we need to NOT flip the sprite =)
+          setHorizontalFlip(false);
+          // walking right means we get a positive impulse along the x-axis:
+          addImpulse(speed, 0);
+          // and we set the viewing direction to "right"
+          setViewDirection(1, 0);
+        }
+      } else if (physCon.getMovement() != 0) {
+        if (physCon.getMovement() < 0) {
+          // when we walk left, we need to flip the sprite
+          setHorizontalFlip(true);
+          // walking left means we get a negative impulse along the x-axis:
+          addImpulse(speed*physCon.getMovement(), 0);
+          // and we set the viewing direction to "left"
+          setViewDirection(-1, 0);
+        }
+        if (physCon.getMovement() > 0) {
+          // when we walk left, we need to flip the sprite
+          setHorizontalFlip(false);
+          // walking left means we get a negative impulse along the x-axis:
+          addImpulse(speed*physCon.getMovement(), 0);
+          // and we set the viewing direction to "left"
+          setViewDirection(1, 0);
+        }
       }
     }
 
-    // if the jump key is pressed, and we're standing on something, let's jump! 
-    if (active.mayChange() && isKeyDown('W') && boundaries.size()>0) {
+    // if the jump key is pressed, and we're standing on something, let's jump!
+    if (active.mayChange() && boundaries.size()>0 && (isKeyDown('W') || physCon.getJump())) {
       ignore('W');
       // generate a massive impulse upward
       addImpulse(0, -35);
@@ -140,10 +166,10 @@ class Mario extends Player {
 
     // if we're not jumping, but left or right is pressed,
     // make sure we're using the "running" state.
-    if (isKeyDown('S')) {
+    if (isKeyDown('S') || physCon.getCrouch()) {
       if (boundaries.size()>0) {
-        for(Boundary b: boundaries) {
-          if(b instanceof PipeBoundary) {
+        for (Boundary b : boundaries) {
+          if (b instanceof PipeBoundary) {
             ((PipeBoundary)b).trigger(this);
           }
         }
@@ -158,8 +184,8 @@ class Mario extends Player {
     // and what do we look like when we do this?
     if (active.mayChange())
     {
-      if (active.name!="crouching" && (isKeyDown('A') || isKeyDown('D'))) {
-       setCurrentState("running");
+      if (active.name!="crouching" && (isKeyDown('A') || isKeyDown('D')) || physCon.getMovement() != 0) {
+        setCurrentState("running");
       }
 
       // if we're not actually doing anything,
@@ -178,8 +204,9 @@ class Mario extends Player {
     if (which.name == "dead" || which.name == "won") {
       removeActor();
       reset();
-    } 
-    else { setCurrentState("idle"); }
+    } else {
+      setCurrentState("idle");
+    }
   }
 
   /**
@@ -202,13 +229,15 @@ class Mario extends Player {
       }
 
       // Oh no! We missed and touched a koopa!
-      else { hit(); }
+      else {
+        hit();
+      }
     }
   }
-  
+
   void hit() {
-    if(isDisabled()) return; 
-    if(type != "small") {
+    if (isDisabled()) return;
+    if (type != "small") {
       setSpriteType("small");
       disableInteractionFor(30);
       SoundManager.play("mario hit");
@@ -271,18 +300,17 @@ class Mario extends Player {
       getKey();
     }
   }
-  
+
   void mousePressed(int mx, int my, int mb) {
     if (canShoot) {
       if (spriteSet == "rtype") {
         shoot(20, 0);
-      } 
-      else {
+      } else {
         float[] mi = layer.getMouseInformation(getX(), getY(), mx, my);
-        float speed = 10, 
-        dx = mi[0], 
-        dy = mi[1], 
-        len = sqrt(dx*dx + dy*dy);
+        float speed = 10,
+          dx = mi[0],
+          dy = mi[1],
+          len = sqrt(dx*dx + dy*dy);
         dx/=len;
         dy/=len;
         shoot(speed*dx, speed*dy);

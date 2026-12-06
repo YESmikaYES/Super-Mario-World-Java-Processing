@@ -1369,6 +1369,9 @@ void settings() {
   size(screenWidth, screenHeight, P2D); 
 }
 
+
+
+PhysicalController physCon = new PhysicalController();
 // setup sets up the screen size, and screen container,
 // then calls the "initialize" method, which you must
 // implement yourself.
@@ -1400,6 +1403,7 @@ void setup() {
 void draw() { 
   activeScreen.draw(); 
   SoundManager.draw();
+  physCon.mainLoop();
 }
 
 // event handling
