@@ -1386,6 +1386,14 @@ void setup() {
   SoundManager.init(this);
   CollisionDetection.init(this);
   initialize();
+  
+  frameRate(20);
+  println("Available serial ports:");
+  for (int i = 0; i<Serial.list().length; i++) {
+    println("(" + i + ") " + Serial.list()[i]);
+  }
+  port = new Serial(this, Serial.list()[2], 9600);  // open the port!
+  println("Port " + Serial.list()[2] + " opened");
 }
 
 // draw loop
