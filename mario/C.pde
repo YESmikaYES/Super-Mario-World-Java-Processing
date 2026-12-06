@@ -18,10 +18,10 @@ class PhysicalController {
     while (port.available() > 0) {
       serialEvent(port.read()); // read data
     }
-    println("(JUMP)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + jump);
-    println("(CROUCH)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + crouch);
-    println("(MOVE)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + movement);
-    println("(FRAME)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + frameRateMod);
+    //println("(JUMP)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + jump);
+    //println("(CROUCH)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + crouch);
+    //println("(MOVE)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + movement);
+    //println("(FRAME)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + frameRateMod);
   }
 
   boolean getJump() {
@@ -77,7 +77,7 @@ class PhysicalController {
             }
           }
         }
-        println("[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + buff);
+        //println("[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + buff);
         buff = "";         // Clear the value of "buff"
       }
     }

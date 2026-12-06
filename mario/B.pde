@@ -130,7 +130,8 @@ class Mario extends Player {
           // and we set the viewing direction to "right"
           setViewDirection(1, 0);
         }
-      } else if (physCon.getMovement() != 0) {
+      }
+      if (physCon.getMovement() != 0) {
         if (physCon.getMovement() < 0) {
           // when we walk left, we need to flip the sprite
           setHorizontalFlip(true);
@@ -152,7 +153,10 @@ class Mario extends Player {
 
     // if the jump key is pressed, and we're standing on something, let's jump!
     if (active.mayChange() && boundaries.size()>0 && (isKeyDown('W') || physCon.getJump())) {
-      ignore('W');
+      println("(KEY)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + isKeyDown('W'));
+      println("(PHYS)[" + frameCount/20 + "s since start | Frame " + frameCount +"] " + physCon.getJump());
+
+      //ignore('W');
       // generate a massive impulse upward
       addImpulse(0, -35);
       // and make sure we look like we're jumping, too

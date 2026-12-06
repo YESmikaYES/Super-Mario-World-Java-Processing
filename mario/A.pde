@@ -426,6 +426,7 @@ abstract class Actor extends Positionable {
   protected boolean noKeysDown() {
     for(boolean b: keyDown) { if(b) return false; }
     for(boolean b: locked) { if(b) return false; }
+    if (physCon.getJump() || physCon.getCrouch() || physCon.getMovement() != 0) return false;
     return true;
   }
 
